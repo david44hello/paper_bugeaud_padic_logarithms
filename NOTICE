@@ -1,0 +1,9 @@
+Copyright (C) Dave Goel 2026--now.
+
+Licensed under the Apache License, Version 2.0 (LICENSE).
+
+The Lean formalization uses Mathlib v4.37.1 together with self-contained Apache-2.0
+supporting modules bundled under `lean/BugeaudPadicLogs/External/` (graded algebra
+and p-adic series helpers adapted from Tau Ceti, and Minkowski successive-minima
+modules authored by Samuel Schlesinger, Karn Seth, and Abdulrahman Diaa; each file
+retains its original copyright and license header).
