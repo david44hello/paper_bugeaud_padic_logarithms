@@ -1,0 +1,796 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Bugeaud's (2023) Problem on Linear Forms in Arbitrarily Many p-adic Logarithms Solved},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\covol}{covol}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\Log}{\operatorname{Log}}
+\newcommand{\logp}{\log^+}
+\newcommand{\fp}{\mathfrak{p}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+
+\title[Bugeaud's (2023) Problem on $p$-adic Logarithms]{Bugeaud's (2023) Problem on Linear Forms in Arbitrarily Many $p$-adic Logarithms Solved}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11J86; Secondary 11D61, 11J61, 11H06}
+\keywords{linear forms in $p$-adic logarithms, Bugeaud's Problem 1.5, interpolation determinants, exponential Diophantine equations, geometry of numbers}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25629747}{December 25, 2026, 13:05 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/VSTTS.QSFKK}{mathpreprints.org/VSTTS.QSFKK}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We resolve Problem~1.5 of Bugeaud (2023) unconditionally for every number of logarithms $n \ge 2$, removing the secondary alternative in Kunrui Yu's $p$-adic linear forms in logarithms estimate whenever $|b_n| = 1$. Specifically, for nonzero algebraic numbers $\alpha_1, \dots, \alpha_n$ in a number field of degree $d_0$, rational integers $b_1, \dots, b_n$ with $|b_n| = 1$ and $\alpha_1^{b_1}\cdots\alpha_n^{b_n} \neq 1$, and any prime $p$, we prove $v_p(\alpha_1^{b_1}\cdots\alpha_n^{b_n} - 1) < C_1^n n^{3n} p^{d_0} H \log\max\{3, B_0/H_n\}$ with an effectively computable constant $C_1 = C_1(d_0)$, without requiring $v_p(\alpha_i) = 0$ or multiplicative independence. This bound is deduced from a general $p$-adic exponent-lattice estimate with rank factor $(C_0 r^{5/2})^r$, proved by extending the Gouillon--Chim derivative interpolation determinant to arbitrary rank, combining codimension-dependent saturated section reduction with an isolated-zero B\'ezout bound with local multiplicities. The same engine yields a matching Archimedean complex-place lattice bound with rank factor $(C_0 r^{5/2})^r$. As an application to Bugeaud's Section~5.3 exponential equation $2^m + 6^n + 1 = A p^\ell y^q$ for any prime $p \ge 5$, we eliminate the previous obstruction and establish the effective bound $q \ll h^*(A)(\log p)\log\log p$ independently of $y$.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/VSTTS.QSFKK}{mathpreprints.org/VSTTS.QSFKK} and \href{https://github.com/david44hello/paper_bugeaud_padic_logarithms/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-25, 13:05 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25629747}{doi:10.5281/zenodo.25629747} (latest \href{https://doi.org/10.5281/zenodo.25629746}{25629746}) \textperiodcentered{} \href{https://github.com/david44hello/paper_bugeaud_padic_logarithms/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+\section{Introduction and Main Results}
+
+In Baker's theory of linear forms in logarithms, a decisive refinement due to Feldman~\cite{Feldman1968} replaces the naive factor $\log B$ in lower bounds for $|\alpha_1^{b_1}\cdots\alpha_n^{b_n}-1|$ by the adjusted logarithm $\log\max\{3, B/h^*(\alpha_n)\}$ whenever the last exponent satisfies $|b_n| = 1$. As surveyed by Bugeaud~\cite{Bugeaud2023}, this adjusted factor---often denoted $\mathcal{B}'$---is essential whenever one algebraic base $\alpha_n$ has large height relative to $B$, enabling effective improvements on Liouville's inequality and effective bounds for almost-powers in polynomial values, linear recurrences, and exponential sums.
+
+In the non-Archimedean setting, Kunrui Yu~\cite{Yu2007} established landmark sharp bounds for linear forms in $p$-adic logarithms. However, as Bugeaud highlights in \cite[Theorem~1.3 and (1.8)--(1.10)]{Bugeaud2023}, specializing Yu's main estimate to $|b_n| = 1$ does not directly yield an unconditional bound of the form $v_p(\alpha_1^{b_1}\cdots\alpha_n^{b_n}-1) \ll_{n,d_0} p^{d_0} H \log\max\{3, B/h^*(\alpha_n)\}$: instead, Yu's theorem yields an alternative whose unwanted branch is the linear-in-$B$ inequality $B \le c_5^n H$, while eliminating that alternative in Yu's framework inflates the logarithm to $\log(B \max_{i<n} h^*(\alpha_i)/h^*(\alpha_n))$. For two $p$-adic logarithms ($n=2$), Bugeaud and Laurent~\cite{BugeaudLaurent1996} obtained an unconditional bound with $(\log \mathcal{B}')^2$ using interpolation determinants, and recently Chim~\cite{Chim2025} removed the square on $\log \mathcal{B}'$ for $n=2$ by adapting Gouillon's~\cite{Gouillon2006} derivative-variable method to the $p$-adic setting.
+
+For arbitrary $n \ge 2$, Bugeaud~\cite[Problem~1.5, p.~5]{Bugeaud2023} posed the open problem of establishing unconditionally, with an effectively computable constant $c_1(d_0)$ depending only on the field degree $d_0$, that
+\begin{equation}\label{eq:bugeaud-prob}
+v_p(\alpha_1^{b_1}\cdots\alpha_n^{b_n} - 1) < c_1(d_0)^n n^{3n} p^{d_0} h^*(\alpha_1)\cdots h^*(\alpha_n)\log\max\!\left\{3, \frac{B_0}{h^*(\alpha_n)}\right\}
+\end{equation}
+whenever $|b_n| = 1$ and $\alpha_1^{b_1}\cdots\alpha_n^{b_n} \neq 1$. He further noted in \cite[\S 5.3]{Bugeaud2023} that for the exponential Diophantine equation $2^m + 6^n + 1 = A p^\ell y^q$, Yu's secondary alternative prevents bounding $q$ independently of the variable $y$.
+
+In this paper we resolve Bugeaud's Problem~1.5 completely for every $n \ge 2$, with no $p$-adic unit assumption $v_p(\alpha_i) = 0$ and no multiplicative independence hypothesis, while simultaneously proving a unified complex-place lattice bound with the exact same rank dependence and completing Bugeaud's \S 5.3 Diophantine application. Table~\ref{tab:comparison} summarizes the comparison with previous results.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of $p$-adic and Archimedean linear-forms bounds when $|b_n| = 1$. Here $H = \prod_{i=1}^n h^*(\alpha_i)$, $B_0 = \max\{3, \max_i |b_i|\}$, and $\mathcal{B}'$ is the adjusted ratio.}
+\label{tab:comparison}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Result & Rank / logs & Place & $\mathcal{B}'$ factor & Side conditions / alternatives \\
+\midrule
+Bugeaud--Laurent~\cite{BugeaudLaurent1996} & $n = 2$ & $p$-adic & $(\log \mathcal{B}')^2$ & $v_p(\alpha_i)=0$, mult.\ indep. \\
+Yu~\cite{Yu2007} (see \cite[Thm.~1.3]{Bugeaud2023}) & any $n \ge 2$ & $p$-adic & $\log\max\{3, B_0/H_n\}$ & Alternative $B_0 \le c_5^n H$ \\
+Chim~\cite{Chim2025} & $n = 2$ & $p$-adic & $\log \mathcal{B}'$ & $v_p(\alpha_i)=0$, mult.\ indep. \\
+\textbf{Theorem~\ref{thm:bugeaud} (this paper)} & \textbf{any $n \ge 2$} & \textbf{$p$-adic} & \textbf{$\log\max\{3, B_0/H_n\}$} & \textbf{None (unconditional)} \\
+\textbf{Theorem~\ref{thm:complex} (this paper)} & \textbf{any $r \ge 1$} & \textbf{complex} & \textbf{$1 + \logp(B/V)$} & \textbf{None ($z$ nontorsion)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Notation and statements of main results}
+
+Throughout, $E$ is a number field of degree $d_0 = [E:\Q]$. For $\alpha \in E^\times$, let $h(\alpha)$ denote the absolute logarithmic Weil height
+\[
+h(\alpha) = \frac{1}{d_0} \sum_{v} d_v \log\max\{1, |\alpha|_v\},
+\]
+where $v$ runs over all places of $E$, $d_v = [E_v : \Q_v]$, and $|\cdot|_v$ extends the standard Archimedean or $p$-adic absolute value on $\Q$ (with $|p|_p = p^{-1}$). Set $h^*(\alpha) = \max\{1, h(\alpha)\}$ and $\logp x = \max\{0, \log x\}$ for $x > 0$. For a finite prime ideal $\fp$ of $\mathcal{O}_E$ lying above a rational prime $p$ with ramification index $e_{\fp} = e(\fp\mid p)$ and ideal norm $N\fp = |\mathcal{O}_E/\fp|$, let $\ord_{\fp} : E \to \Z \cup \{+\infty\}$ be the normalized discrete valuation ($\ord_{\fp}(\fp) = 1$, $\ord_{\fp}(0) = +\infty$) and let $v_p(\alpha) = \ord_{\fp}(\alpha)/e_{\fp}$ be the $p$-adic valuation normalized by $v_p(p) = 1$.
+
+Our primary engine is a general $p$-adic estimate for multiplicative characters on Euclidean lattices of arbitrary rank $r \ge 1$.
+
+\begin{theorem}[General $p$-adic exponent-lattice bound]\label{thm:padic-lattice}
+Let $E$ be a number field of degree $d_0$, let $\fp$ be a finite prime ideal of $E$ with $P = \log N\fp$, let $a \ge 1$ be an integer, and set $A = aP$. Let $\Lambda$ be a Euclidean lattice of rank $r \ge 1$, covolume $V = \covol(\Lambda)$, and shortest nonzero vector length $\lambda_1(\Lambda) \ge c > 0$. Let $\chi : \Lambda \to E^\times$ be a group homomorphism satisfying
+\begin{equation}\label{eq:lattice-hyp}
+h(\chi(s)) \le C A \|s\| \qquad \text{and} \qquad \chi(s) \equiv 1 \pmod{\fp^a} \text{ locally}
+\end{equation}
+for every $s \in \Lambda$, where $C > 0$. Let $b \in \Lambda$ be a primitive vector with $B = \|b\|$ such that $z = \chi(b)$ is not a root of unity, and set $L = 1 + \logp(B/V)$. Then there exists an effectively computable constant $C_0 = C_0(d_0, c, C) > 0$, independent of $r$, $\fp$, $a$, $\Lambda$, $\chi$, and $b$, such that
+\begin{equation}\label{eq:padic-lattice-bound}
+\ord_{\fp}(z - 1)\, P \le \bigl(C_0 r^{5/2}\bigr)^r V (A + L).
+\end{equation}
+\end{theorem}
+
+Applying Theorem~\ref{thm:padic-lattice} to a weighted exponent lattice intersected with the valuation and residue-reduction kernels resolves Bugeaud's Problem~1.5 unconditionally.
+
+\begin{theorem}[Unconditional resolution of Bugeaud's Problem~1.5]\label{thm:bugeaud}
+Let $n \ge 2$ be an integer, let $p$ be a rational prime, let $\alpha_1, \dots, \alpha_n$ be nonzero elements of a number field $E$ of degree $d_0$, and let $b_1, \dots, b_n \in \Z$ satisfy $|b_n| = 1$ and $z = \alpha_1^{b_1}\cdots\alpha_n^{b_n} \neq 1$. Set
+\[
+H_i = \max\{1, h(\alpha_i)\}, \qquad H = \prod_{i=1}^n H_i, \qquad B_0 = \max\{3, |b_1|, \dots, |b_n|\}.
+\]
+For any prime ideal $\fp \mid p$ of $E$ and the normalized valuation $v_p = \ord_{\fp}/e(\fp\mid p)$ with $v_p(p) = 1$, there exists an effectively computable constant $C_1 = C_1(d_0) > 0$, depending only on $d_0$, such that
+\begin{equation}\label{eq:bugeaud-main}
+v_p(\alpha_1^{b_1}\cdots\alpha_n^{b_n} - 1) < C_1^n n^{3n} p^{d_0} H \log\max\!\left\{3, \frac{B_0}{H_n}\right\}.
+\end{equation}
+In a refined form, without replacing $N\fp$ by $p^{d_0}$ or the Euclidean target length by $B_0$, one has
+\begin{equation}\label{eq:bugeaud-refined}
+\ord_{\fp}(\alpha_1^{b_1}\cdots\alpha_n^{b_n} - 1) \le C_1^n n^{3n} (N\fp)\, H \left(1 + \logp\frac{\bigl(\sum_{i=1}^n b_i^2 H_i^2\bigr)^{1/2}}{H\, N\fp}\right).
+\end{equation}
+Neither a $p$-adic unit condition $v_p(\alpha_i) = 0$ nor multiplicative independence of $\alpha_1, \dots, \alpha_n$ is required.
+\end{theorem}
+
+The exact same higher-rank derivative-determinant engine and codimension-dependent section reduction work uniformly at Archimedean places, yielding the following complex-embedding theorem.
+
+\begin{theorem}[Unified Archimedean complex-place lattice bound]\label{thm:complex}
+Let $E$ be a number field of degree $d_0$, let $\sigma : E \hookrightarrow \C$ be an embedding, and let $\Lambda$ be a Euclidean lattice of rank $r \ge 1$, covolume $V$, and minimum $\lambda_1(\Lambda) \ge c > 0$. Let $\chi : \Lambda \to E^\times$ be a homomorphism satisfying $h(\chi(s)) \le C \|s\|$ for all $s \in \Lambda$. For any $b \in \Lambda$ with $B = \|b\|$ such that $z = \chi(b)$ is not a root of unity, set $L = 1 + \logp(B/V)$. Then there exists an effectively computable constant $C_0 = C_0(d_0, c, C) > 0$, independent of $r$, $\sigma$, $\Lambda$, $\chi$, and $b$, such that
+\begin{equation}\label{eq:complex-bound}
+\logp\frac{1}{|\sigma(z) - 1|} \le \bigl(C_0 r^{5/2}\bigr)^r V L.
+\end{equation}
+\end{theorem}
+
+Combining Theorem~\ref{thm:bugeaud} (for the balanced $2$-adic regime) with Theorem~\ref{thm:complex} (for the two unbalanced Archimedean regimes) immediately resolves the Diophantine obstruction discussed in Bugeaud~\cite[\S 5.3, pp.~21--22]{Bugeaud2023}.
+
+\begin{corollary}[Bugeaud's \S 5.3 exponential Diophantine equation]\label{cor:diophantine}
+Let $p \ge 5$ be a prime number and let $A \in \Q_{>0}$. Every solution to the equation
+\begin{equation}\label{eq:bugeaud-53}
+2^m + 6^n + 1 = A p^\ell y^q
+\end{equation}
+in integers $m, n, \ell \ge 0$ and $y, q \ge 2$ satisfies
+\begin{equation}\label{eq:cor-bound}
+q \le C_{\mathrm{eff}}\, h^*(A)\, (\log p)\log\log p,
+\end{equation}
+where $C_{\mathrm{eff}} > 0$ is an absolute effectively computable constant.
+\end{corollary}
+
+\subsection{Overview of the method and organization}
+
+Our proof combines three ingredients that work identically at finite and Archimedean places. First, instead of imposing a fixed volume threshold at every descent step, we perform a \emph{codimension-dependent saturated section reduction} (Section~\ref{sec:lattice}): a proper saturated sublattice $\Lambda' \ni b$ of rank $i < j$ is passed to whenever $\covol(\Lambda') \le D^{j-i}\covol(\Lambda_{\mathrm{curr}})$ with $D = D_0 R^{5/2}$. Tracking the ratio of Euclidean unit-ball volumes $\kappa_k/\kappa_i$ in dense sections, and covering sparse sections by smaller balls whose differences drop in dimension, ensures that the rank factor $D$ is charged only to the total codimension lost while the Euclidean volume factor is paid once at the final rank.
+
+Second, on the final section of rank $k \ge 2$, we choose integral quotient coordinates $y : \Lambda \to \Z^{k-1}$ with kernel $\Z b$ and form a higher-rank \emph{derivative interpolation determinant} (Sections~\ref{sec:rank} and~\ref{sec:height}) in $\C^k \times \C^\times$ using the derivation $\partial = \partial_u + X\partial_X$ of Gouillon~\cite{Gouillon2006} and Chim~\cite{Chim2025}. Full row rank is established via nested translated zero loci, an analytic-arc construction on transverse slices forcing local intersection length at least $m+1$, and an isolated-zero B\'ezout inequality with multiplicities (proved self-containedly by flat deformation in Proposition~\ref{prop:bezout}).
+
+Third, applying Chim's triangular binomial column transformation $F_t(x)$ with row scaling $R_0^i$ ($R_0 = \lcm(1,\dots,b_0)$) controls global heights without incurring a $T\log J$ penalty. At a finite prime (Section~\ref{sec:padic}), discarding the target factor modulo $\fp^{aU}$ and truncating $\exp_{\fp}(j(u+g(y)))$ at degree $U - 1$ leaves an error of valuation at least $a(U - T)/2$ (and at least $aU/4$ after column transformation), forcing low local rank and a contradiction with the product formula; at a complex embedding (Section~\ref{sec:complex}), augmenting $\Lambda$ by the lifted argument and an auxiliary integer coordinate produces a single-valued real-linear logarithm, and summing the differentiated Taylor tails against the \emph{nonnegative} coefficients of $F_t$ yields the matching Archimedean contradiction. Section~\ref{sec:cor} proves Corollary~\ref{cor:diophantine} and records concluding remarks on scope and limitations.
+
+\section{Codimension-Dependent Section Reduction and Quotient Coordinates}\label{sec:lattice}
+
+Throughout Sections~\ref{sec:lattice}--\ref{sec:complex}, constants denoted by $O(\cdot)$ or $\ll$ are effectively computable and independent of lattice rank unless explicitly subscripted. We denote by $\kappa_j = \pi^{j/2}/\Gamma(j/2+1)$ the volume of the Euclidean unit ball in $\R^j$ (with $\kappa_0 = 1$).
+
+\begin{lemma}[Unit-ball ratios and lattice ball counts]\label{lem:balls}
+Let $\Lambda$ be a Euclidean lattice of rank $k \ge 1$, covolume $v$, and minimum $\lambda_1(\Lambda) \ge c_0 > 0$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every $j \ge 1$, $\kappa_j \ge (2/\sqrt{j})^j$, and $\kappa_j / \kappa_{j-1} \ge c_{\mathrm{ball}}/\sqrt{j}$ where $c_{\mathrm{ball}} = 2 e^{-1/2}$.
+\item We have $v \ge (c_0/\sqrt{k})^k$, and the $k$-th successive minimum $\lambda_k(\Lambda)$ satisfies
+\[
+\lambda_k(\Lambda) \le \frac{2^k v}{\kappa_k c_0^{k-1}} \le c_0 \bigl(c_0^{-1}\sqrt{k}\bigr)^k v.
+\]
+\item The covering radius $\mu(\Lambda)$ satisfies $\mu(\Lambda) \le k \lambda_k(\Lambda)/2$. Consequently, for any radius $S > 0$ such that $k\lambda_k(\Lambda)/2 \le S/(2k)$, the ball $\Sigma = \{s \in \Lambda : \|s\| \le S\}$ satisfies
+\[
+\#\Sigma \ge \frac{\kappa_k S^k}{2v}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The cube $[-1/\sqrt{j}, 1/\sqrt{j}]^j$ is inscribed in the Euclidean unit $j$-ball, giving $\kappa_j \ge (2/\sqrt{j})^j$. For $j = 1$, $\kappa_1/\kappa_0 = 2 \ge 2 e^{-1/2}$. For $j \ge 2$, slicing by the last coordinate $t \in [-1,1]$ gives
+\[
+\frac{\kappa_j}{\kappa_{j-1}} = \int_{-1}^{1} (1 - t^2)^{(j-1)/2}\,dt \ge \int_{-1/\sqrt{j}}^{1/\sqrt{j}} \left(1 - \frac{1}{j}\right)^{(j-1)/2} dt = \frac{2}{\sqrt{j}}\left(1 - \frac{1}{j}\right)^{(j-1)/2} \ge \frac{2 e^{-1/2}}{\sqrt{j}},
+\]
+since $(1 - 1/j)^{j-1} \ge e^{-1}$ for all $j \ge 2$.
+
+(ii) Open balls of radius $c_0/2$ centered at points of $\Lambda$ are pairwise disjoint, so $v \ge \kappa_k(c_0/2)^k \ge (c_0/\sqrt{k})^k$. Minkowski's second theorem gives $\lambda_1(\Lambda)\cdots\lambda_k(\Lambda)\kappa_k \le 2^k v$; bounding the first $k-1$ minima below by $c_0$ and using $\kappa_k \ge (2/\sqrt{k})^k$ yields $\lambda_k(\Lambda) \le 2^k v / (\kappa_k c_0^{k-1}) \le c_0 (c_0^{-1}\sqrt{k})^k v$.
+
+(iii) Let $e_1, \dots, e_k \in \Lambda$ be linearly independent vectors with $\|e_j\| \le \lambda_k(\Lambda)$. Every $x \in \Lambda \otimes \R$ can be written as $x = \sum_{j=1}^k \theta_j e_j$ with $\theta_j \in \R$; rounding each $\theta_j$ to the nearest integer gives $s \in \Lambda$ with $\|x - s\| \le \sum_{j=1}^k \frac{1}{2}\|e_j\| \le k \lambda_k(\Lambda)/2$. Hence the Voronoi (nearest-point) fundamental cell $W$ of $\Lambda$ has volume $v$ and is contained in the closed ball of radius $\mu(\Lambda) \le S/(2k)$. The translates $s + W$ for $s \in \Sigma$ cover the ball of radius $S - S/(2k)$, so
+\[
+\#\Sigma \cdot v \ge \kappa_k \left(S - \frac{S}{2k}\right)^k = \kappa_k S^k \left(1 - \frac{1}{2k}\right)^k \ge \frac{1}{2} \kappa_k S^k,
+\]
+using Bernoulli's inequality $(1 - 1/(2k))^k \ge 1 - 1/2 = 1/2$.
+\end{proof}
+
+\begin{lemma}[Codimension-dependent saturated section reduction]\label{lem:reduction}
+Let $\Lambda_0$ be a Euclidean lattice of rank $R \ge 1$, covolume $V_0$, and minimum $\ge c_0 > 0$, containing a primitive vector $b$ of length $B_0 = \|b\|$. Set $L_0 = 1 + \logp(B_0/V_0)$, and fix $D \ge 1$. Repeatedly replace the current lattice $\Lambda_{\mathrm{curr}}$ (of rank $j$) by a proper saturated sublattice $\Lambda' \subset \Lambda_{\mathrm{curr}}$ containing $b$, of rank $i < j$, whenever $\covol(\Lambda') \le D^{j-i}\covol(\Lambda_{\mathrm{curr}})$. Let $\Lambda$ be the resulting final section, of rank $k \in \{1, \dots, R\}$ and covolume $v$, and set $L' = 1 + \logp(B_0/v)$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $b$ is primitive in $\Lambda$, $\lambda_1(\Lambda) \ge c_0$, and $\covol(\Lambda') > D^{k-i} v$ for every proper saturated sublattice $\Lambda' \subset \Lambda$ containing $b$ of rank $i < k$.
+\item $x := v/V_0 \le D^{R-k}$ and $L' \le L_0 + \logp(1/x)$.
+\item For every $A \ge \log 2$,
+\begin{equation}\label{eq:reduction-cost}
+v(A + L') \le \bigl(1 + (e\log 2)^{-1}\bigr) D^{R-k} V_0 (A + L_0).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since each step strictly decreases the rank, the procedure terminates at some rank $k \ge 1$ with property~(i). If the ranks visited are $R = r_0 > r_1 > \dots > r_t = k$, telescoping the volume inequalities yields
+\[
+x = \frac{v}{V_0} \le \prod_{m=0}^{t-1} D^{r_m - r_{m+1}} = D^{R-k}.
+\]
+Furthermore, $B_0/v = (B_0/V_0)(1/x)$, so $\logp(B_0/v) \le \logp(B_0/V_0) + \logp(1/x)$, giving~(ii). For~(iii), if $x \ge 1$ then $\logp(1/x) = 0$ and $v(A+L') \le x V_0(A+L_0) \le D^{R-k} V_0(A+L_0)$. If $0 < x < 1$, then $x\log(1/x) \le e^{-1}$ and $A + L_0 \ge \log 2$, so
+\[
+v(A + L') \le V_0 \bigl(x(A + L_0) + x\log(1/x)\bigr) \le V_0 \bigl(A + L_0 + e^{-1}\bigr) \le \bigl(1 + (e\log 2)^{-1}\bigr) V_0(A + L_0).
+\]
+Since $D^{R-k} \ge 1$, \eqref{eq:reduction-cost} holds in both cases.
+\end{proof}
+
+\begin{lemma}[Integral quotient coordinates]\label{lem:quotient}
+Let $\Lambda$ be a Euclidean lattice of rank $k \ge 2$ and covolume $v$, containing a primitive vector $b$ of length $B_0 = \|b\|$, such that $\covol(\Lambda') > v$ for every proper saturated sublattice $\Lambda' \subset \Lambda$ containing $b$. Then there exists a surjective group homomorphism $y = (y_1, \dots, y_{k-1}) : \Lambda \to \Z^{k-1}$ with $\ker y = \Z b$ such that for all $s \in \Lambda$ and $1 \le j \le k-1$,
+\begin{equation}\label{eq:y-bound}
+|y_j(s)| \le k (\sqrt{k})^{k-1} \frac{B_0}{v} \|s\|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\pi$ denote orthogonal projection onto $b^\perp$ inside $\Lambda \otimes \R$. Since $b$ is primitive in $\Lambda$, $\pi(\Lambda)$ is a lattice of rank $m = k-1$ and covolume $v/B_0$. Its dual lattice $\Gamma = \{u \in \operatorname{Hom}(\Lambda, \Z) : u(b) = 0\}$ identifies with $(\pi(\Lambda))^*$ inside $b^\perp$ and has covolume $V^* = B_0/v$. For any primitive nonzero $u \in \Gamma$, $\ker u$ is a saturated sublattice of $\Lambda$ of rank $k-1$ containing $b$, and the spacing between adjacent affine hyperplanes $u = \text{const}$ is $1/\|u\|$, so $\covol(\ker u) = v \|u\|$. By hypothesis $\covol(\ker u) > v$, hence $\|u\| > 1$, which implies $\lambda_1(\Gamma) \ge 1$.
+
+By Minkowski's second theorem and Lemma~\ref{lem:balls}(i),
+\[
+\lambda_m(\Gamma) \le \frac{2^m V^*}{\kappa_m \lambda_1(\Gamma)^{m-1}} \le (\sqrt{m})^m \frac{B_0}{v} \le (\sqrt{k})^{k-1} \frac{B_0}{v}.
+\]
+We claim by induction on $m \ge 1$ that any rank-$m$ lattice $\Gamma$ admits a $\Z$-basis $u_1, \dots, u_m$ with $\|u_j\| \le m \lambda_m(\Gamma)$. For $m = 1$ this is immediate. For $m \ge 2$, choose $u_1 \in \Gamma$ attaining $\lambda_1(\Gamma)$ (necessarily primitive) and let $\overline{\Gamma}$ be the orthogonal projection of $\Gamma$ onto $u_1^\perp$. Since projection is non-expanding, $m$ linearly independent vectors of length $\le \lambda_m(\Gamma)$ project to a spanning set of $\overline{\Gamma}\otimes\R$ of lengths $\le \lambda_m(\Gamma)$, so $\lambda_{m-1}(\overline{\Gamma}) \le \lambda_m(\Gamma)$. By induction $\overline{\Gamma}$ has a $\Z$-basis $\overline{u}_2, \dots, \overline{u}_m$ with $\|\overline{u}_j\| \le (m-1)\lambda_m(\Gamma)$. Lifting each $\overline{u}_j$ to $u_j \in \Gamma$ with component along $u_1$ of length at most $\frac{1}{2}\|u_1\| \le \frac{1}{2}\lambda_m(\Gamma)$ produces a $\Z$-basis $u_1, \dots, u_m$ of $\Gamma$ with $\|u_j\| \le (m - \frac{1}{2})\lambda_m(\Gamma) \le m\lambda_m(\Gamma)$.
+
+Setting $y_j(s) = u_j(s)$ gives a surjection $y : \Lambda \to \Z^{k-1}$ with $\ker y = \Z b$ (because $b$ is primitive and $u_1, \dots, u_{k-1}$ generate $\operatorname{Hom}(\Lambda/\Z b, \Z)$) and $|y_j(s)| \le \|u_j\| \|s\| \le k(\sqrt{k})^{k-1}(B_0/v)\|s\|$.
+\end{proof}
+
+\begin{lemma}[Coset covering count]\label{lem:coset}
+Under the hypotheses of Lemma~\ref{lem:balls} with $k \ge 2$, suppose $D \ge 1$, $Q \ge 1$, $K \ge 1$, $S = K/Q \ge k^2$, and $k\lambda_k(\Lambda)/2 \le S/(2k)$. Let $\Lambda' \subset \Lambda$ be a proper saturated sublattice of rank $i \in \{1, \dots, k-1\}$ and covolume $v_i > D^{k-i} v$, and suppose $\Sigma = \{s \in \Lambda : \|s\| \le S\}$ is partitioned into $N$ classes, each contained in a single coset of $\Lambda'$. Then there exist effectively computable constants $C_2, C_3 > 0$, depending only on $c_0$, such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item if $\Lambda'$ contains $i$ linearly independent vectors of lengths $\le S/k^2$, then
+\[
+N \ge \left(\frac{D S}{C_2 \sqrt{k}}\right)^{k-i};
+\]
+\item otherwise,
+\[
+N \ge \frac{S^{k-i+1}}{(C_3 \sqrt{k})^k v}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:balls}(iii), $\#\Sigma \ge \kappa_k S^k / (2v)$. Fix any coset $s_0 + \Lambda'$ meeting $\Sigma$; orthogonally projecting the origin onto the affine $i$-space $W = s_0 + (\Lambda'\otimes\R)$ shows that $(s_0 + \Lambda') \cap \Sigma$ is contained in an $i$-ball of radius $S$ in $W$.
+
+In case~(i), $\lambda_i(\Lambda') \le S/k^2$, so by Lemma~\ref{lem:balls}(iii) the covering radius of $\Lambda'$ satisfies $\mu(\Lambda') \le i \lambda_i(\Lambda')/2 \le S/(2k)$. The Voronoi cells of $\Lambda'$ centered at points of $(s_0 + \Lambda') \cap \Sigma$ are disjoint of $i$-dimensional volume $v_i$ and lie inside the ball of radius $S + S/(2k)$ in $W$. Hence
+\[
+\#\bigl((s_0 + \Lambda') \cap \Sigma\bigr) \le \frac{\kappa_i (S + S/(2k))^i}{v_i} = \frac{\kappa_i S^i}{v_i}\left(1 + \frac{1}{2k}\right)^i \le \frac{2 \kappa_i S^i}{v_i},
+\]
+since $(1 + 1/(2k))^i \le e^{1/2} < 2$. Dividing $\#\Sigma$ by this upper bound and applying Lemma~\ref{lem:balls}(i) repeatedly ($k - i$ times) together with $v_i > D^{k-i} v$ yields
+\[
+N \ge \frac{\kappa_k}{4\kappa_i} S^{k-i} \frac{v_i}{v} \ge \frac{1}{4}\left(\frac{c_{\mathrm{ball}}}{\sqrt{k}}\right)^{k-i} (DS)^{k-i} \ge \left(\frac{c_{\mathrm{ball}} D S}{4\sqrt{k}}\right)^{k-i},
+\]
+since $k - i \ge 1$. This proves~(i) with $C_2 = 4/c_{\mathrm{ball}}$.
+
+In case~(ii), choose a maximal $S/(2k^2)$-separated subset of the $i$-ball of radius $S$ in $W$. The open balls of radius $S/(4k^2)$ around these centers are disjoint and lie inside the $i$-ball of radius $S + S/(4k^2)$, so there are at most $(1 + 4k^2)^i$ centers, and balls of radius $S/(2k^2)$ around them cover the $i$-ball of radius $S$. Inside any one such small ball, every difference of two points of $(s_0 + \Lambda')\cap\Sigma$ belongs to $\Lambda'$ and has length at most $S/k^2$; by the failure of~(i), these differences lie in a subspace of dimension at most $i-1$. Fixing one lattice point in the small ball, all others lie within distance $S/k^2$ in an affine $(i-1)$-space, and disjoint balls of radius $c_0/2$ around them lie inside an $(i-1)$-ball of radius $S/k^2 + c_0/2$, giving at most $(1 + 2S/(c_0 k^2))^{i-1}$ points per small ball. Therefore each coset contributes at most
+\[
+(1 + 4k^2)^i \left(1 + \frac{2S}{c_0 k^2}\right)^{i-1} \le (5k^2)^i \left(\frac{(2+c_0) S}{c_0 k^2}\right)^{i-1} = 5k^2 \left(\frac{5(2+c_0)}{c_0}\right)^{i-1} S^{i-1} \le C_4^k S^{i-1}
+\]
+points, using $S \ge k^2$, $i \le k - 1$, and $k^2 \le 3^k$ for all $k \ge 2$, with $C_4 = 15(1 + 2/c_0)$. Dividing $\#\Sigma \ge (2/\sqrt{k})^k S^k / (2v)$ by $C_4^k S^{i-1}$ yields~(ii) with $C_3 = C_4$.
+\end{proof}
+
+\section{Higher-Rank Derivative Interpolation Determinant and Full Row Rank}\label{sec:rank}
+
+In this section we set up the derivative interpolation matrix common to Theorems~\ref{thm:padic-lattice} and~\ref{thm:complex} and prove that it has full row rank. First we record a self-contained proof of the isolated-zero B\'ezout inequality with local intersection multiplicities.
+
+\begin{proposition}[Isolated-zero B\'ezout inequality with local lengths]\label{prop:bezout}
+Let $g_1, \dots, g_m \in \C[X_1, \dots, X_a]$ be polynomials of total degrees at most $d \ge 1$, and let $p_1, \dots, p_N \in \C^a$ be distinct isolated points of the common zero locus $V(g_1, \dots, g_m)$. Writing $\mathcal{O}_{\C^a, p_\nu}$ for the local ring at $p_\nu$, one has
+\begin{equation}\label{eq:bezout-length}
+\sum_{\nu=1}^N \dim_{\C} \bigl(\mathcal{O}_{\C^a, p_\nu} / (g_1, \dots, g_m)\bigr) \le d^a.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+First we reduce to $m = a$ equations. If $m < a$, no isolated zero exists (by Krull's principal ideal theorem) and $N = 0$. If $m > a$, choose $a$ generic $\C$-linear combinations $f_1, \dots, f_a$ of $g_1, \dots, g_m$ sequentially: after choosing $f_1, \dots, f_{j-1}$, there are finitely many irreducible components of $V(f_1, \dots, f_{j-1})$ of positive dimension passing through any $p_\nu$; since each $p_\nu$ is isolated in $V(g_1, \dots, g_m)$, not all $g_r$ vanish identically on any such component, so a generic linear combination $f_j$ cuts every such component down in dimension. After $a$ steps, each $p_\nu$ remains an isolated zero of $(f_1, \dots, f_a)$. Because $(f_1, \dots, f_a) \subset (g_1, \dots, g_m)$, passing to $(f_1, \dots, f_a)$ can only increase each local length.
+
+Thus assume $m = a$ and $\deg g_j \le d$ for $1 \le j \le a$. Introduce an indeterminate $t$ and consider the deformed polynomials $G_j(X, t) = (1 - t) g_j(X) + t X_j^d \in \C[t][X_1, \dots, X_a]$. Over the field $F = \C((t))$, we claim $\dim_F F[X_1, \dots, X_a]/(G_1, \dots, G_a) \le d^a$. Indeed, let $I_t = (G_1, \dots, G_a) \subset F[X_1,\dots,X_a]$ and filter $F[X_1,\dots,X_a]$ by total degree; for every degree $D$, the $\C[t]$-linear map $\bigoplus_{j=1}^a \C[t][X]_{\le D-d} \to \C[t][X]_{\le D}$ sending $(h_j) \mapsto \sum h_j G_j$ specializes at $t = 1$ to $(h_j) \mapsto \sum h_j X_j^d$, whose cokernel has $\C$-dimension at most $d^a$ (spanned by monomials with every exponent $< d$). Since specialization at $t = 1$ can only decrease the rank of a $\C[t]$-matrix, the rank over $F = \C((t))$ is at least the rank at $t = 1$ in every degree $D$, whence $\dim_F F[X]/I_t \le d^a$.
+
+Now fix an isolated point $p_\nu$ and let $\widehat{\mathcal{O}}_\nu \cong \C[[Z_1, \dots, Z_a]]$ be the completed local ring at $p_\nu$, with $R_\nu = \C[[Z_1, \dots, Z_a, t]]/(G_1, \dots, G_a)$. The special fiber $R_\nu / t R_\nu \cong \mathcal{O}_{\C^a, p_\nu}/(g_1, \dots, g_a)$ is finite-dimensional over $\C$, of dimension $\ell_\nu := \dim_{\C}(\mathcal{O}_{\C^a, p_\nu}/(g_1,\dots,g_a))$. Hence a power of the maximal ideal $(Z_1, \dots, Z_a)$ lies in $(g_1, \dots, g_a) + (t)$, which makes $R_\nu$ $t$-adically complete and allows lifting any $\C$-basis of $R_\nu/tR_\nu$ to a $\C[[t]]$-generating set of $R_\nu$ of size $\ell_\nu$. In the regular local ring $\C[[Z_1, \dots, Z_a, t]]$ of dimension $a+1$, the $a+1$ elements $G_1, \dots, G_a, t$ generate an ideal primary to the maximal ideal, so they form a system of parameters and hence a regular sequence. In particular $t$ is a non-zero-divisor on $R_\nu$, so $R_\nu$ is a finite torsion-free, hence free, $\C[[t]]$-module of rank $\ell_\nu$.
+
+Let $M = \bigoplus_{\nu=1}^N R_\nu$, a free $\C[[t]]$-module of rank $\sum_{\nu=1}^N \ell_\nu$. The natural $\C[[t]]$-algebra map $\Phi : \C[[t]][X_1, \dots, X_a]/(G_1, \dots, G_a) \to M$ is surjective modulo $t$: at each $p_\nu$, polynomials surject onto the Artinian local ring $\mathcal{O}_{\C^a, p_\nu}/(g_1, \dots, g_a)$, and the distinct maximal ideals at $p_1, \dots, p_N$ are pairwise comaximal, so the Chinese remainder theorem gives surjectivity onto $M/tM$. Since $M$ is finite over $\C[[t]]$, Nakayama's lemma implies that $\Phi$ is surjective. Tensoring with $F = \C((t))$ yields a surjection $F[X_1, \dots, X_a]/(G_1, \dots, G_a) \twoheadrightarrow M \otimes_{\C[[t]]} F$, whence $\sum_{\nu=1}^N \ell_\nu = \rank_{\C[[t]]} M \le \dim_F F[X]/I_t \le d^a$.
+\end{proof}
+
+Now let $\Lambda$ be a Euclidean lattice of final rank $k \ge 2$, covolume $v$, and minimum $\lambda_1(\Lambda) \ge c_0 > 0$, containing a primitive vector $b$ of length $B_0 = \|b\|$ with $\covol(\Lambda') > D^{k-i} v$ for every proper saturated sublattice $\Lambda' \subset \Lambda$ containing $b$ of rank $i < k$, where $D = D_0 R^{5/2}$ ($R \ge k$). Let $y : \Lambda \to \Z^{k-1}$ be the integral quotient coordinates of Lemma~\ref{lem:quotient}, and let $\psi : \Lambda \to E^\times$ be a homomorphism such that $\psi(b)$ is not a root of unity. Let $A \ge \log 2$ and $L' = 1 + \logp(B_0/v)$.
+
+Fix positive parameters $\eta_0, \delta_0, Q_0, D_0, F_0, Z_0$ independent of rank (to be ordered in Sections~\ref{sec:height}--\ref{sec:complex}), and set
+\begin{equation}\label{eq:params}
+\begin{aligned}
+\eta &= \frac{\eta_0}{k}, & \delta &= \frac{\delta_0}{k^2}, & Q &= Q_0 k^2, & F_k &= \bigl(F_0 k^{5/2}\bigr)^k,\\
+K &= \lceil F_k v \rceil, & S &= \frac{K}{Q}, & J &= \left\lceil Z_0 k^4 \left(1 + \frac{L'}{A}\right)\right\rceil,\\
+T &= \lfloor \delta K J \rfloor, & U &= \lfloor \eta K J \rfloor, & m &= \left\lfloor \frac{T}{k+1} \right\rfloor.
+\end{aligned}
+\end{equation}
+Notice that for $F_0$ sufficiently large relative to $Q_0, c_0$, Lemma~\ref{lem:balls}(ii) gives $K \ge F_k v \ge (F_0 c_0 k^2)^k$, so $K \ge k$, $S \ge k^2$, and
+\[
+\frac{k \lambda_k(\Lambda)}{2} \le \frac{k c_0}{2} \bigl(c_0^{-1}\sqrt{k}\bigr)^k v \le \frac{F_k v}{2 k Q_0 k^2} \le \frac{S}{2k}
+\]
+for every $k \ge 2$ (as $k^{5k/2 - 3} \ge k \cdot k^{k/2}$ for all $k \ge 2$, with equality at $k = 2$). Moreover, for $Z_0 > 2(k+1)/(\delta_0 k^2)$---in particular for $Z_0 > 3/\delta_0$---we have $\delta J \ge \delta_0 Z_0 k^2 > k + 1 \ge 3$, so $m + 1 = \lfloor \delta K J / (k+1)\rfloor + 1 > \delta K J / (k+1) > K$.
+
+Let $\Sigma = \{s \in \Lambda : \|s\| \le S\}$, and denote by $\Sigma^{(k+1)}$ the set of $(k+1)$-fold sums $s = s_1 + \dots + s_{k+1}$ with $s_r \in \Sigma$. Consider the matrix $\mathcal{M}$ whose rows are indexed by triples $(\nu, i, j)$ with $\nu \in \Z_{\ge 0}^{k-1}$, $i \in \Z_{\ge 0}$, $|\nu| + i \le K$, and $0 \le j < J$, and whose columns are indexed by pairs $(s, t)$ with $s \in \Sigma^{(k+1)}$ and $0 \le t \le T$. The number of rows is
+\begin{equation}\label{eq:row-count}
+M = J \binom{K + k}{k}.
+\end{equation}
+With the derivation $\partial = \partial_u + X \partial_X$ on polynomials in $(y, u, X)$, the entry of $\mathcal{M}$ in row $(\nu, i, j)$ and column $(s, t)$ is defined to be
+\begin{equation}\label{eq:matrix-entry}
+\partial^t \!\left(\binom{y}{\nu} \frac{u^i}{i!} X^j\right)\Big|_{(y(s),\, 0,\, \psi(s))} = \binom{y(s)}{\nu} \binom{t}{i} j^{t-i} \psi(s)^j,
+\end{equation}
+understood as $0$ when $t < i$, with the convention $0^0 = 1$ (and $\binom{y}{\nu} = \prod_{r=1}^{k-1} \binom{y_r}{\nu_r}$ evaluated at integers via the polynomial definition $\binom{x}{d} = x(x-1)\cdots(x-d+1)/d!$).
+
+\begin{proposition}[Full row rank]\label{prop:full-rank}
+Given $\delta_0 \in (0, 1]$ and $Q_0 \ge 1$, there exist effectively computable thresholds $D_0^* = D_0^*(c_0, \delta_0, Q_0) \ge 1$, $F_0^* = F_0^*(c_0, \delta_0, Q_0) > 0$, and $Z_0^* = Z_0^*(\delta_0) > 0$ (independent of $k, R, v, A, L'$) such that for every choice of $D_0 \ge D_0^*$, $F_0 \ge F_0^*$, and $Z_0 \ge Z_0^*$, the matrix $\mathcal{M}$ in \eqref{eq:matrix-entry} has full row rank $M$ over $E$.
+\end{proposition}
+
+\begin{proof}
+Fix an embedding $E \hookrightarrow \C$ and work in the algebraic group $G = \C^k \times \C^\times$ with additive coordinates $(y, u) \in \C^{k-1} \times \C$ and multiplicative coordinate $X \in \C^\times$, writing the group operation additively as $+$ on $G$ (so $(y, u, X) + (y', u', X') = (y+y', u+u', X X')$). Note that the derivation $\partial = \partial_u + X\partial_X$ is translation-invariant on $G$, and the polynomials $\binom{y}{\nu} (u^i/i!) X^j$ ($|\nu| + i \le K$, $0 \le j < J$) form a $\C$-basis of the space of polynomials in $(y, u, X)$ of total degree $\le K$ in $(y, u)$ and degree $< J$ in $X$.
+
+Suppose for contradiction that $\mathcal{M}$ fails to have full row rank. Then there exists a nonzero polynomial $f \in \C[y_1, \dots, y_{k-1}, u, X]$ of total degree $\le K$ in $(y, u)$ and degree $< J$ in $X$ such that $(\partial^t f)(y(s), 0, \psi(s)) = 0$ for all $s \in \Sigma^{(k+1)}$ and $0 \le t \le T$. Let $\Gamma \subset G$ be the image of $\Sigma$ under $s \mapsto (y(s), 0, \psi(s))$, and for $0 \le r \le k+1$ define the (potentially nonradical) ideal
+\[
+\mathfrak{a}_r = \bigl((\partial^t f)(\cdot + \gamma_0) \mid \gamma_0 \in \Gamma^{(r)},\; 0 \le t \le r m\bigr) \subset \mathcal{O}(G)
+\]
+and its reduced Zariski-closed zero locus $\mathcal{Z}_r = V(\mathfrak{a}_r) \subset G$, where $\Gamma^{(r)}$ is the $r$-fold sum of $\Gamma$ in $G$ (with $\Gamma^{(0)} = \{0\}$). Since $0 \in \Gamma$ (as $0 \in \Sigma$) and $(k+1)m \le T$, the identity element $(0, 0, 1) \in G$ lies in $\mathcal{Z}_{k+1}$, and we have a chain of nonempty algebraic subsets
+\[
+G \supsetneq \mathcal{Z}_0 \supset \mathcal{Z}_1 \supset \dots \supset \mathcal{Z}_{k+1} \neq \emptyset.
+\]
+Since $\dim G = k + 1$ and $f \neq 0$, we have $\dim \mathcal{Z}_0 \le k$. By the pigeonhole principle, there exists $r \in \{0, \dots, k\}$ such that $\dim \mathcal{Z}_r = \dim \mathcal{Z}_{r+1} =: w \in \{0, \dots, k\}$.
+
+Choose an irreducible component $W$ of $\mathcal{Z}_{r+1}$ of dimension $w$. By definition of $\mathcal{Z}_{r+1}$ and translation invariance of $\partial$, for every $\gamma \in \Gamma$ the translate $W + \gamma$ is an irreducible $w$-dimensional subvariety contained in $\mathcal{Z}_r$, hence an irreducible component of $\mathcal{Z}_r$. Furthermore, every generator $P(g) = (\partial^t f)(g + \gamma_0)$ of $\mathfrak{a}_r$ (with $\gamma_0 \in \Gamma^{(r)}$ and $0 \le t \le rm$) satisfies, for every $g = g_1 + \gamma \in W + \gamma$ (with $g_1 \in W$) and all $0 \le q \le m$, $(\partial^q P)(g) = (\partial^{t+q} f)(g_1 + \gamma + \gamma_0) = 0$, because $t + q \le (r+1)m$ and $\gamma + \gamma_0 \in \Gamma^{(r+1)}$.
+
+Let $\pi_{\mathrm{add}} : G \to \C^k$ be the projection $(y, u, X) \mapsto (y, u)$. Call $W$ \emph{vertical} ($h = 1$) if $W = \overline{\pi_{\mathrm{add}}(W)} \times \C^\times$, and \emph{nonvertical} ($h = 0$) otherwise. Since the fibers of $\pi_{\mathrm{add}}|_W$ are subsets of $\C^\times$, a generic fiber has dimension $1$ if and only if $W$ is vertical; thus $\dim \overline{\pi_{\mathrm{add}}(W)} = w - h$. Set
+\[
+l = k - w + h \in \{0, \dots, k\}.
+\]
+Note that $l \ge 1$ when $h = 1$ (since $w \le k$). Define the tangency indicator $e_0 \in \{0, 1\}$ by setting $e_0 = 0$ if $\partial$ is tangent to $W$ at a generic smooth point of $W$, and $e_0 = 1$ otherwise.
+
+\emph{Claim 1 (Tangency implies verticality and $u$-invariance).} If $e_0 = 0$, then $h = 1$ and $\overline{\pi_{\mathrm{add}}(W)}$ is invariant under translations in the $u$-direction. Indeed, if $\partial$ is tangent to the smooth locus $W_{\mathrm{sm}}$ of $W$, then for every polynomial $P$ in the defining ideal $I(W)$ of $W$, $\partial P$ vanishes on the Zariski-dense set $W_{\mathrm{sm}}$, hence $\partial P \in I(W)$. By induction $\partial^q P \in I(W)$ for all $q \ge 0$. For any $g = (y_0, u_0, X_0) \in W$, the analytic flow $\phi(v) = (y_0, u_0 + v, X_0 e^v)$ satisfies $\frac{d^q}{dv^q} P(\phi(v))|_{v=0} = (\partial^q P)(g) = 0$ for all $q \ge 0$, so $P(\phi(v)) \equiv 0$ for all $v \in \C$, i.e., $\phi(\C) \subset W$. Because the graph $\{(v, e^v) : v \in \C\}$ is Zariski dense in $\C \times \C^\times$ (any polynomial relation $\sum_{j=0}^{J_0} p_j(v) e^{jv} = 0$ with $p_j \in \C[v]$ forces $p_j \equiv 0$ by comparing growth rates as $\mathrm{Re}(v) \to +\infty$, or by applying $\frac{d}{dv} - j$), the Zariski closure of $\phi(\C)$ equals $\{y_0\} \times \C \times \C^\times \subset W$. Hence $W$ is vertical ($h = 1$) and invariant under $u$-translation.
+
+\emph{Claim 2 (Upper bound on the number $N$ of distinct translates $W + \gamma$, $\gamma \in \Gamma$).} We prove
+\begin{equation}\label{eq:N-upper}
+N (m + 1)^{e_0} \le K^l \quad (h = 1), \qquad N (m + 1) \le 4^{l+1} K^l J \quad (h = 0).
+\end{equation}
+Notice that $e_0 = 1$ whenever $h = 0$ by Claim~1. Let $W_1, \dots, W_N$ be the distinct translates among $\{W + \gamma : \gamma \in \Gamma\}$; they are distinct $w$-dimensional irreducible components of $\mathcal{Z}_r$.
+\begin{itemize}[leftmargin=1.5em]
+\item If $h = 1$, fix a generic $X_0 \in \C^\times$ and $w - 1$ generic affine linear equations in $(y, u)$ (cutting $\overline{\pi_{\mathrm{add}}(W_\nu)}$ in dimension $0$).
+\item If $h = 0$, the additive projection $\pi_{\mathrm{add}} : W_\nu \to \overline{\pi_{\mathrm{add}}(W_\nu)}$ is generically finite in characteristic zero with image of dimension $w$; impose $w$ generic affine linear equations in $(y, u)$.
+\end{itemize}
+Let $H_{\mathrm{sl}} \subset G$ denote the resulting affine slice (of dimension $l$ when $h = 1$, and dimension $l + 1$ when $h = 0$). Because there are finitely many components $W_1, \dots, W_N$, generic choices ensure that $H_{\mathrm{sl}}$ intersects each $W_\nu$ transversely in at least one isolated smooth point $p_\nu \in W_\nu \cap H_{\mathrm{sl}}$ disjoint from all other components of $\mathcal{Z}_r$, and when $e_0 = 1$, away from the proper closed locus where $\partial$ is tangent to $W_\nu$.
+
+We show that when $e_0 = 1$, the restricted equation ideal $\mathfrak{a}_r \mathcal{O}_{H_{\mathrm{sl}}, p_\nu}$ has local length at least $m + 1$ at each $p_\nu$. Let $\psi_1 = \dots = \psi_w = 0$ be the linear slice equations defining $H_{\mathrm{sl}}$ (including $X - X_0 = 0$ when $h = 1$). Since $H_{\mathrm{sl}}$ meets $W_\nu$ transversely at the smooth point $p_\nu$, the differential of $(\psi_1, \dots, \psi_w)$ restricted to the tangent space $T_{p_\nu} W_\nu$ is an isomorphism onto $\C^w$. Consider the analytic map $F(q, v) = (\psi_1(\phi_v(q)), \dots, \psi_w(\phi_v(q)))$ for $q \in W_\nu$ near $p_\nu$ and $v \in \C$ near $0$, where $\phi_v(y, u, X) = (y, u+v, X e^v)$ is the flow of $\partial$. By the implicit function theorem, there is an analytic curve $q(v) \in W_\nu$ with $q(0) = p_\nu$ such that $\gamma_\nu(v) := \phi_v(q(v)) \in H_{\mathrm{sl}}$ for small $|v|$. Its velocity at $v = 0$ is $\gamma_\nu'(0) = q'(0) + \partial|_{p_\nu}$, which is nonzero because $q'(0) \in T_{p_\nu} W_\nu$ whereas $\partial|_{p_\nu} \notin T_{p_\nu} W_\nu$. Moreover, for every generator $P$ of $\mathfrak{a}_r$, all derivatives $(\partial^q P)(q(v))$ vanish for $0 \le q \le m$ (since $q(v) \in W_\nu$), so by Taylor's formula in $v$ at each point $q(v)$, $P(\gamma_\nu(v)) = P(\phi_v(q(v))) = O(v^{m+1})$. Therefore pullback along $\gamma_\nu$ induces a $\C$-algebra homomorphism $\mathcal{O}_{H_{\mathrm{sl}}, p_\nu} / \mathfrak{a}_r \mathcal{O}_{H_{\mathrm{sl}}, p_\nu} \to \C[v]/(v^{m+1})$. Because $\gamma_\nu'(0) \neq 0$, some linear coordinate on $H_{\mathrm{sl}}$ has nonzero $v$-coefficient, so this homomorphism is surjective. Hence $\dim_{\C}\bigl(\mathcal{O}_{H_{\mathrm{sl}}, p_\nu} / \mathfrak{a}_r \mathcal{O}_{H_{\mathrm{sl}}, p_\nu}\bigr) \ge m + 1$.
+
+Now apply Proposition~\ref{prop:bezout} to the generators of $\mathfrak{a}_r$ restricted to $H_{\mathrm{sl}}$. For $h = 1$, the slice $H_{\mathrm{sl}} \cong \C^l$ has $l$ additive coordinates and the restricted equations have total degree at most $K$, giving $N(m+1)^{e_0} \le K^l$. For $h = 0$, $H_{\mathrm{sl}} \cong \C^l \times \C^\times$ has $l$ additive coordinates $z_1, \dots, z_l$ and $X \neq 0$, with degree $\le K$ in $(z_1, \dots, z_l)$ and degree $< J$ in $X$.
+\begin{itemize}[leftmargin=1.5em]
+\item If $K \ge J$, set $q_1 = \lfloor K/J \rfloor \ge K/(2J)$ and substitute $X = \widetilde{X}^{q_1}$. Since $X \neq 0$ at each $p_\nu$, this map is unramified over every $p_\nu$, producing $q_1 N$ isolated points with unchanged local lengths, and every equation has total degree $\le K + (J-1)q_1 \le 2K$. Proposition~\ref{prop:bezout} in $l+1$ variables yields $q_1 N (m+1) \le (2K)^{l+1}$, so $N(m+1) \le 2^{l+2} K^l J \le 4^{l+1} K^l J$.
+\item If $J > K$, after generically translating $z_1, \dots, z_l$ so that no coordinate vanishes at any $p_\nu$, set $q_2 = \lfloor J/K \rfloor \ge J/(2K)$ and substitute $z_j = \tilde{z}_j^{q_2}$ for $1 \le j \le l$. This unramified map produces $q_2^l N$ isolated points with unchanged local lengths, and every equation has total degree $\le K q_2 + J \le 2J$. Proposition~\ref{prop:bezout} yields $q_2^l N (m+1) \le (2J)^{l+1}$, so $N(m+1) \le 2^{2l+1} K^l J \le 4^{l+1} K^l J$.
+\end{itemize}
+This establishes \eqref{eq:N-upper} in all cases.
+
+\emph{Claim 3 (Lower bounds on $N$ and contradiction).} Let $\mathcal{D} = \{s - s' : s, s' \in \Sigma,\; W + \gamma(s) = W + \gamma(s')\}$ be the set of differences producing equal translates, and let $R_{\Q} = \mathrm{span}_{\Q}(\mathcal{D}) \subset \Lambda \otimes \Q$. Every $\delta_0' \in \mathcal{D}$ stabilizes $W$, hence its additive projection $(y(\delta_0'), 0)$ stabilizes $\overline{\pi_{\mathrm{add}}(W)}$. Since integer multiples of a vector in $\C^k$ are Zariski dense in its complex line, $\overline{\pi_{\mathrm{add}}(W)}$ is invariant under translation by the complex span of $\{(y(s), 0) : s \in R_{\Q}\}$. Therefore $\dim_{\Q} y(R_{\Q}) \le \dim \overline{\pi_{\mathrm{add}}(W)} = w - h$. When $e_0 = 0$, Claim~1 gives invariance under the $u$-direction $(0, 1)$, which is linearly independent of all $(y(s), 0)$, so $\dim_{\Q} y(R_{\Q}) \le w - h - 1 = w - 2$.
+
+We examine the three cases:
+
+\emph{Case (a): $h = 0$ (hence $e_0 = 1$).} We claim $\psi(s)$ is a root of unity for every $s \in \mathcal{D}$. Indeed, suppose $\psi(s)$ is not a root of unity for some $s \in \mathcal{D}$; then for any $g_0 = (y_0, u_0, X_0) \in W$, all translates $(y_0 + n y(s), u_0, X_0 \psi(s)^n)$ ($n \in \Z$) lie in $W$. Any polynomial $P(y, u, X) = \sum_{j=0}^{J_0} P_j(y, u) X^j$ vanishing on $W$ satisfies $\sum_{j=0}^{J_0} P_j(y_0 + n y(s), u_0) X_0^j \psi(s)^{jn} = 0$ for all $n \in \Z$. Since $\psi(s)^0, \psi(s)^1, \dots, \psi(s)^{J_0}$ are distinct (as $\psi(s)$ is not a root of unity), linear independence of polynomial-weighted exponential sequences (proved by repeatedly applying the shift-minus-base operator $a_n \mapsto a_{n+1} - \psi(s)^j a_n$) forces $P_j(y_0, u_0) = 0$ for every $j$. Thus $\{y_0\} \times \{u_0\} \times \C^\times \subset W$ for all $(y_0, u_0) \in \pi_{\mathrm{add}}(W)$, contradicting $h = 0$.
+
+Since $\psi(b)$ is not a root of unity, $R_{\Q}$ cannot contain $b$, so $y|_{R_{\Q}}$ is injective and $\dim_{\Q} R_{\Q} = \dim_{\Q} y(R_{\Q}) \le w = k - l$. Each equal-translate class in $\Sigma$ lies in an affine subspace of dimension at most $k - l$ within a ball of radius $S$; packing balls of radius $c_0/2$ inside a ball of radius $2S + c_0/2$ yields at most $(1 + 4S/c_0)^{k-l}$ points per class. By Lemma~\ref{lem:balls}(iii) and $\kappa_k \ge (2/\sqrt{k})^k$,
+\[
+N \ge \frac{(2/\sqrt{k})^k S^k / (2v)}{(1 + 4S/c_0)^{k-l}} \ge \frac{S^l}{(C_5 \sqrt{k})^k v}
+\]
+for an effective $C_5 = C_5(c_0)$. Multiplying by $m + 1 > \delta K J / (k+1)$ and comparing with \eqref{eq:N-upper} gives a contradiction whenever
+\[
+\frac{\delta K J}{k+1} \cdot \frac{S^l}{(C_5\sqrt{k})^k v} > 4^{l+1} K^l J,
+\]
+i.e., $K/v > 4^{l+1} (k+1) \delta^{-1} (C_5 \sqrt{k})^k Q^l$. Since $l \le k$, $Q = Q_0 k^2$, $(k+1)/\delta = k^2(k+1)/\delta_0 \le 2 k^3/\delta_0 \le (2/\delta_0)^k \cdot 8^k$, and $K/v \ge F_k = (F_0 k^{5/2})^k$, this strict inequality holds for all $k \ge 2$ and all $0 \le l \le k$ upon taking $F_0$ sufficiently large in terms of $c_0, \delta_0, Q_0$.
+
+\emph{Case (b): $h = 1$ and $e_0 = 0$.} Here $l = k - w + 1 \ge 1$. Let $\Lambda' = \Lambda \cap y^{-1}(y(R_{\Q}))$, a saturated sublattice of $\Lambda$ containing $b$ of rank $i = 1 + \dim_{\Q} y(R_{\Q}) \le w - 1 = k - l$. Every equal-translate class lies in a single coset of $\Lambda'$. Since $i < k$, Lemma~\ref{lem:coset} applies with $D \ge D_0 k^{5/2}$:
+\begin{itemize}[leftmargin=1.5em]
+\item In Lemma~\ref{lem:coset}(i), since $R \ge k$ and $D = D_0 R^{5/2}$,
+\[
+N \ge \left(\frac{D S}{C_2 \sqrt{k}}\right)^{k-i} = \left(\frac{D_0}{C_2 Q_0}\left(\frac{R}{k}\right)^{5/2} K\right)^{k-i} \ge \left(\frac{D_0}{C_2 Q_0}\right)^{k-i} K^{k-i} > K^l
+\]
+for $D_0 > C_2 Q_0$, as $k - i \ge l \ge 1$.
+\item In Lemma~\ref{lem:coset}(ii), $N \ge S^{k-i+1}/((C_3\sqrt{k})^k v) = (K/v) K^{k-i} / ((C_3 \sqrt{k})^k Q^{k-i+1}) > K^l$ for $F_0$ large enough in terms of $c_0, Q_0$, since $k - i + 1 \le k$ and $K/v \ge (F_0 k^{5/2})^k$.
+\end{itemize}
+Both contradict $N \le K^l$ in \eqref{eq:N-upper}.
+
+\emph{Case (c): $h = 1$ and $e_0 = 1$.} Now $\Lambda' = \Lambda \cap y^{-1}(y(R_{\Q}))$ has rank $i = 1 + \dim_{\Q} y(R_{\Q}) \le w = k - l + 1$. If $l \ge 2$, then $i \le k - (l - 1) < k$ and Lemma~\ref{lem:coset} gives $N > K^{l-1}$ by the exact same choices of $D_0, F_0$; if $l = 1$, trivially $N \ge 1 = K^{l-1}$. Since $m + 1 > K$ for $Z_0 > 3/\delta_0$, we obtain $N(m+1) > K^l$, contradicting \eqref{eq:N-upper}.
+
+Every case yields a contradiction, so $\mathcal{M}$ has full row rank $M$.
+\end{proof}
+
+\section{Triangular Column Transformation and Global Height Bounds}\label{sec:height}
+
+Following Chim~\cite[\S\S 3--4]{Chim2025}, we perform a triangular transformation on the derivative columns of $\mathcal{M}$ together with a row scaling so that all arithmetic factors remain integral without incurring a $T\log J$ cost.
+
+Set $b_0 = \lfloor \delta J \rfloor \ge 2$ (using $\delta J > 3$) and $R_0 = \lcm(1, 2, \dots, b_0)$. For each $0 \le t \le T$, write $t = q b_0 + v_0$ with $q \in \Z_{\ge 0}$ and $0 \le v_0 < b_0$, and define the degree-$t$ polynomial
+\begin{equation}\label{eq:Ft}
+F_t(x) = \binom{x + b_0}{b_0}^q \binom{x + v_0}{v_0} \in \Q[x].
+\end{equation}
+Notice that $F_t(x) = \sum_{t'=0}^t c_{t, t'} x^{t'}$ has strictly positive leading coefficient $c_{t, t} = (b_0!)^{-q} (v_0!)^{-1} > 0$, all coefficients $c_{t, t'}$ are nonnegative rationals, and their common denominator divides $(b_0!)^q v_0!$, which divides $t!$ (since $t! / ((b_0!)^q v_0!)$ is a multinomial coefficient).
+
+For each fixed $s \in \Sigma^{(k+1)}$, replace the column $(s, t)$ of $\mathcal{M}$ by the linear combination $\sum_{t'=0}^t c_{t, t'} \cdot \text{col}(s, t')$, and then multiply each row $(\nu, i, j)$ by $R_0^i$. Let $\widetilde{\mathcal{M}}$ denote the resulting matrix. Because the column change is upper-triangular with nonzero diagonal entries and $R_0^i \neq 0$, $\widetilde{\mathcal{M}}$ has the same rank $M$ as $\mathcal{M}$. By the binomial expansion $\sum_{t'=i}^t c_{t, t'} \binom{t'}{i} j^{t'-i} = [x^i] F_t(j + x)$ (valid for all $j \ge 0$ with $0^0 = 1$), the entries of $\widetilde{\mathcal{M}}$ are
+\begin{equation}\label{eq:tilde-entry}
+\widetilde{\mathcal{M}}_{(\nu, i, j),\, (s, t)} = \binom{y(s)}{\nu}\, \psi(s)^j\, R_0^i [x^i] F_t(j + x).
+\end{equation}
+
+\begin{lemma}[Integrality and size of the transformed column factors]\label{lem:col-transform}
+For all $0 \le i \le K$, $0 \le j < J$, and $0 \le t \le T$ (with $\delta J \ge 2$ and $\delta \le 1$), one has:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $R_0^i [x^i] F_t(j + x) \in \Z_{\ge 0}$;
+\item $\log R_0 \le 3 b_0$;
+\item $R_0^i [x^i] F_t(j + x) \le R_0^K F_t(j + 1) \le \exp\bigl(C_{\mathrm{col}}\, \delta \log(e/\delta)\, K J\bigr)$ for an absolute effectively computable constant $C_{\mathrm{col}} > 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Write $F_t(j + x) = \frac{1}{(b_0!)^q v_0!} \prod_{\alpha=1}^q \prod_{r=1}^{b_0} (j + r + x) \cdot \prod_{r=1}^{v_0} (j + r + x)$. Expanding $[x^i] F_t(j+x)$ yields a sum of nonnegative terms, each obtained by selecting $i$ linear factors (contributing $x$) and setting $x = 0$ in the remaining $t - i$ factors. Fix any prime power $p^e \le b_0$. Each full string $\{j+1, \dots, j+b_0\}$ contains at least $\lfloor b_0/p^e \rfloor$ multiples of $p^e$, and the short string $\{j+1, \dots, j+v_0\}$ contains at least $\lfloor v_0/p^e \rfloor$ multiples of $p^e$. Deleting $i$ factors removes at most $i$ multiples of $p^e$ across all strings combined, whereas multiplying by $R_0^i$ supplies at least $i$ factors of $p$ for every $p^e \le b_0$. Summing over $e \ge 1$ with $p^e \le b_0$ shows that the $p$-adic valuation of the numerator times $R_0^i$ is at least $q \sum_{e \ge 1} \lfloor b_0/p^e \rfloor + \sum_{e \ge 1} \lfloor v_0/p^e \rfloor = v_p((b_0!)^q v_0!)$, because every prime power $p^e > b_0$ satisfies $\lfloor b_0/p^e \rfloor = \lfloor v_0/p^e \rfloor = 0$ and thus contributes $0$ to both Legendre sums. Hence $R_0^i [x^i] F_t(j+x) \in \Z_{\ge 0}$.
+
+(ii) For every integer $m \ge 1$, the elementary Chebyshev bound gives $\prod_{p \le m} p \le 4^m$ (for instance by induction using $\binom{2n+1}{n} \le 4^n$). Summing $\log \prod_{p \le b_0^{1/e}} p$ over $1 \le e \le \lfloor \log_2 b_0 \rfloor$ and using $\log_2 b_0 = \frac{2}{\log 2}\log(\sqrt{b_0}) \le \frac{2}{e\log 2}\sqrt{b_0}$ (since $\log t \le t/e$ for $t > 0$) yields
+\[
+\log R_0 = \sum_{p^e \le b_0} \log p \le (\log 4)\sum_{e=1}^{\lfloor \log_2 b_0 \rfloor} b_0^{1/e} \le (\log 4)\bigl(b_0 + \sqrt{b_0}\log_2 b_0\bigr) \le \left(\log 4 + \frac{4}{e}\right) b_0 \le 3 b_0
+\]
+for every integer $b_0 \ge 1$.
+
+(iii) Since all coefficients of $F_t(j + x)$ are nonnegative, $[x^i] F_t(j + x) \le F_t(j + 1)$. Because $b_0 = \lfloor \delta J \rfloor \ge \delta J / 2$ (as $\delta J \ge 2$) and $j + 1 \le J \le 2 b_0/\delta$, Stirling's elementary bound $\binom{N}{r} \le (eN/r)^r$ gives
+\[
+\binom{j + 1 + b_0}{b_0} \le \left(\frac{e(j + 1 + b_0)}{b_0}\right)^{b_0} \le \left(\frac{e(2/\delta + 1)}{1}\right)^{b_0} \le \left(\frac{3e}{\delta}\right)^{b_0}.
+\]
+Since $0 \le v_0 < b_0$, we also have $\binom{j + 1 + v_0}{v_0} \le \binom{j + 1 + b_0}{b_0}$. Moreover $(q + 1)b_0 \le t + b_0 \le \delta K J + \delta J \le 2 \delta K J$ (as $K \ge 1$). Therefore
+\[
+\log\bigl(R_0^K F_t(j+1)\bigr) \le 3 K b_0 + (q + 1) b_0 \log(3e/\delta) \le 3 \delta K J + 2 \delta \log(3e/\delta) K J \le C_{\mathrm{col}}\, \delta \log(e/\delta)\, K J
+\]
+with $C_{\mathrm{col}} = 8$, since $\log(3e/\delta) \le 2.1 \log(e/\delta)$ for $\delta \le 1$. Exponentiating yields~(iii).
+\end{proof}
+
+\begin{lemma}[Binomial size and global product-formula upper bound]\label{lem:global-height}
+Assume $h(\psi(s)) \le C' A \|s\|$ for all $s \in \Lambda$ (with $A \ge \log 2$), and suppose $\widetilde{\mathcal{M}}$ has full row rank $M$. Choose a nonzero $M \times M$ submatrix $\widetilde{\mathcal{M}}_0$ of $\widetilde{\mathcal{M}}$ with determinant $\Delta = \det(\widetilde{\mathcal{M}}_0) \in E^\times$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every $s \in \Sigma^{(k+1)}$ and $|\nu| \le K$,
+\begin{equation}\label{eq:binom-bound}
+\left|\binom{y(s)}{\nu}\right| \le \exp\bigl(C_{\mathrm{bin}}\, K (L' + k\log(2k))\bigr),
+\end{equation}
+where $C_{\mathrm{bin}} > 0$ is an absolute effectively computable constant (using $S \le K$).
+\item For every finite place $v$ of $E$ and every column $(s, t)$ of $\widetilde{\mathcal{M}}_0$,
+\[
+\max_{\nu, i, j} \bigl|\widetilde{\mathcal{M}}_{(\nu, i, j), (s, t)}\bigr|_v \le \max\{1, |\psi(s)|_v\}^{J}.
+\]
+\item There exists an effectively computable constant $C_6 = C_6(d_0, C') > 0$, independent of $k, \eta_0, \delta_0, Q_0, D_0, F_0, Z_0$, such that for any place $v_0$ of $E$ (finite or Archimedean),
+\begin{equation}\label{eq:global-finite}
+\frac{1}{M}\sum_{v \neq v_0} d_v \log|\Delta|_v \le C_6 \Bigl(K\bigl(L' + k\log(2k)\bigr) + \log M + A k J S + \delta\log(e/\delta) K J\Bigr).
+\end{equation}
+In particular, when $v_0 = \fp$ is a finite prime with $P = \log N\fp$, the left-hand side of \eqref{eq:global-finite} equals $\ord_{\fp}(\Delta)\, P / M$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For any integer $y_r$ and integer $\nu_r \ge 0$, $|\binom{y_r}{\nu_r}| \le \binom{|y_r| + \nu_r}{\nu_r}$. Summing over $r = 1, \dots, k-1$ using the subset-count inequality $\prod_{r=1}^{k-1} \binom{a_r}{\nu_r} \le \binom{\sum_r a_r}{\sum_r \nu_r}$ and then increasing $|\nu| \le K$ to $K$ gives
+\[
+\left|\binom{y(s)}{\nu}\right| \le \binom{\sum_{r=1}^{k-1} |y_r(s)| + K}{K} \le \left(e\left(1 + \frac{\sum_{r=1}^{k-1} |y_r(s)|}{K}\right)\right)^K.
+\]
+By Lemma~\ref{lem:quotient} and $\|s\| \le (k+1)S \le (k+1)K$, we have
+\[
+\frac{\sum_{r=1}^{k-1} |y_r(s)|}{K} \le (k-1) k (\sqrt{k})^{k-1} (k+1) \frac{B_0}{v} \le (2k)^{k+3} \frac{B_0}{v}.
+\]
+Taking logarithms of the positive upper bound gives
+\[
+\log\left(e\left(1 + \frac{\sum_{r=1}^{k-1} |y_r(s)|}{K}\right)\right)^K \le K\bigl(1 + \log(1 + (2k)^{k+3} B_0/v)\bigr) \le C_{\mathrm{bin}} K (L' + k\log(2k)),
+\]
+and exponentiating yields \eqref{eq:binom-bound}.
+
+(ii) Since $\binom{y(s)}{\nu} \in \Z$ and $R_0^i [x^i] F_t(j+x) \in \Z$ by Lemma~\ref{lem:col-transform}(i), both have $v$-adic absolute value $\le 1$ at every finite place $v$, leaving only $|\psi(s)^j|_v \le \max\{1, |\psi(s)|_v\}^J$.
+
+(iii) Fix any place $v_0$ of $E$. At every finite place $v \neq v_0$, the ultrametric inequality and~(ii) give
+\[
+\log|\Delta|_v \le \sum_{(s,t)} J \log\max\{1, |\psi(s)|_v\},
+\]
+summed over the $M$ columns of $\widetilde{\mathcal{M}}_0$. At each Archimedean place $v \neq v_0$, Hadamard's inequality gives
+\[
+\log|\Delta|_v \le \frac{M}{2}\log M + \sum_{(s,t)} \max_{\nu,i,j} \log\max\bigl\{1, |\widetilde{\mathcal{M}}_{(\nu,i,j),(s,t)}|_v\bigr\}.
+\]
+Using~(i), Lemma~\ref{lem:col-transform}(iii), and $\log\max\{1, |\psi(s)^j|_v\} \le J \log\max\{1, |\psi(s)|_v\}$, summing over all places $v \neq v_0$ (noting $\sum_v d_v \log\max\{1, |\psi(s)|_v\} = d_0 h(\psi(s)) \le d_0 C' A \|s\| \le d_0 C' A (k+1) S$ and $\sum_{v\mid\infty} d_v = d_0$) yields \eqref{eq:global-finite}. When $v_0 = \fp$ is finite, the product formula for $\Delta \in E^\times$ gives $\ord_{\fp}(\Delta)\, P = -d_{\fp}\log|\Delta|_{\fp} = \sum_{v \neq \fp} d_v \log|\Delta|_v$.
+\end{proof}
+
+\section{Proofs of Theorem~\ref{thm:padic-lattice} and Theorem~\ref{thm:bugeaud}}\label{sec:padic}
+
+\subsection{Proof of Theorem~\ref{thm:padic-lattice}}
+
+Let $p$ be the rational prime below $\fp$, with ramification index $e_{\fp} = e(\fp\mid p) \le d_0$. Set $m_0 = 1$ if $p > 2 d_0 + 1$, and $m_0 = p^{2 d_0}$ if $p \le 2 d_0 + 1$, and define $\psi(s) = \chi(s)^{m_0}$. Then $\psi : \Lambda \to E^\times$ is a homomorphism, $\psi(b) = z^{m_0}$ is still not a root of unity, and
+\[
+h(\psi(s)) = m_0 h(\chi(s)) \le C' A \|s\|, \qquad C' := (2 d_0 + 1)^{2 d_0} C.
+\]
+We claim that for every $s \in \Lambda$,
+\begin{equation}\label{eq:log-nbhd}
+\ord_{\fp}(\psi(s) - 1) \ge \max\!\left\{a, \frac{2 e_{\fp}}{p-1}\right\}.
+\end{equation}
+Indeed, if $p > 2 d_0 + 1$ then $2 e_{\fp}/(p-1) \le 2d_0/(2d_0+1) < 1 \le a$, so \eqref{eq:log-nbhd} holds with $m_0 = 1$. If $p \le 2 d_0 + 1$, then for any local element $u$ with $\ord_{\fp}(u - 1) \ge 1$, the binomial identity $u^p - 1 = (u-1)^p + \sum_{j=1}^{p-1}\binom{p}{j}(u-1)^j$ shows that $\ord_{\fp}(u^p - 1) \ge \ord_{\fp}(u - 1) + 1$. Iterating $2d_0$ times gives $\ord_{\fp}(\psi(s) - 1) \ge a + 2d_0 \ge \max\{a, 2 e_{\fp}/(p-1)\}$. Moreover, $\ord_{\fp}(\psi(b) - 1) \ge \ord_{\fp}(z - 1)$.
+
+First fix the rank-independent constants $(\eta_0, \delta_0, Q_0, D_0, F_0, Z_0)$ in noncircular order, depending only on $d_0, c, C$: set $\eta_0 = 1/40$, choose $\delta_0 \in (0, 1]$ sufficiently small and $Q_0 \ge 1$ sufficiently large for the height and local truncation comparisons below, then fix $D_0 \ge D_0^*(c, \delta_0, Q_0)$ and $F_0 \ge F_0^*(c, \delta_0, Q_0)$ via Proposition~\ref{prop:full-rank}, and finally choose $Z_0 \ge Z_0^*(\delta_0)$ sufficiently large. With $D = D_0 r^{5/2}$ now fixed, apply Lemma~\ref{lem:reduction} to $\Lambda_0 = \Lambda$ (with $R = r$, $V_0 = V$, $B_0 = B$, $c_0 = c$), obtaining a final section (still denoted $\Lambda$) of rank $k \in \{1, \dots, r\}$, covolume $v$, and $L' = 1 + \logp(B/v)$.
+
+If $k = 1$, then $b$ generates $\Lambda$ (as $b$ is primitive), so $v = B$. Since $z \neq 1$, the product formula gives
+\[
+\ord_{\fp}(z - 1)\, P \le d_0 h(z - 1) \le d_0\bigl(h(z) + \log 2\bigr) \le d_0(C A v + \log 2) \ll_{d_0, c, C} v(A + 1),
+\]
+using $v = B \ge c$. Applying \eqref{eq:reduction-cost} gives \eqref{eq:padic-lattice-bound}.
+
+Assume now $k \ge 2$. Let $y : \Lambda \to \Z^{k-1}$ be the integral quotient map of Lemma~\ref{lem:quotient}, and choose integral lifts $w_1, \dots, w_{k-1} \in \Lambda$ of the standard basis of $\Z^{k-1}$, so every $s \in \Lambda$ decomposes uniquely as
+\[
+s = m_s b + \sum_{\ell=1}^{k-1} y_\ell(s) w_\ell, \qquad m_s \in \Z.
+\]
+Adopt the parameters \eqref{eq:params} with the constants fixed above. By Proposition~\ref{prop:full-rank}, $\widetilde{\mathcal{M}}$ has full row rank $M$; let $\Delta = \det(\widetilde{\mathcal{M}}_0) \neq 0$ be a nonzero $M \times M$ minor.
+
+Suppose for contradiction that $d := \ord_{\fp}(z - 1) \ge a U$. Then $\ord_{\fp}(\psi(b) - 1) \ge a U$, so in the completion $E_{\fp}$ we have $\psi(b)^{j m_s} \equiv 1 \pmod{\fp^{aU}}$ for all $0 \le j < J$ and $m_s \in \Z$. By \eqref{eq:log-nbhd}, the $\fp$-adic logarithm $\log_{\fp}(\psi(w_\ell))$ converges in $E_{\fp}$ with $\ord_{\fp}(\log_{\fp}\psi(w_\ell)) = \ord_{\fp}(\psi(w_\ell) - 1) \ge \max\{a, 2 e_{\fp}/(p-1)\}$, and setting $g(y) = \sum_{\ell=1}^{k-1} y_\ell \log_{\fp}\psi(w_\ell)$ gives $\ord_{\fp}(g(y(s))) \ge \max\{a, 2 e_{\fp}/(p-1)\}$ and $\exp_{\fp}(g(y(s))) = \prod_{\ell=1}^{k-1}\psi(w_\ell)^{y_\ell(s)}$.
+
+Thus, before the column transformation, each entry \eqref{eq:matrix-entry} satisfies modulo $\fp^{aU}$:
+\[
+\mathcal{M}_{(\nu,i,j),(s,t')} \equiv \partial_u^{t'}\!\left(\binom{y}{\nu}\frac{u^i}{i!} \exp_{\fp}\bigl(j(u + g(y))\bigr)\right)\Big|_{u=0,\; y=y(s)} \pmod{\fp^{aU}}.
+\]
+Let $\mathcal{A}$ be the matrix obtained by replacing $\exp_{\fp}(j(u+g(y)))$ with its truncated Taylor polynomial $\sum_{H=0}^{U-1} \frac{j^H (u + g(y))^H}{H!}$. For $t' < i$, the $t'$-th derivative vanishes for both $\mathcal{M}$ and $\mathcal{A}$. For $t' \ge i$, the omitted $H$-th term ($H \ge U$) contributes, apart from the integral factor $\binom{y(s)}{\nu}$,
+\[
+\partial_u^{t'}\!\left(\frac{u^i}{i!}\frac{j^H (u + g(y))^H}{H!}\right)\Big|_{u=0} = \binom{t'}{i} j^H \frac{g(y)^{H - t' + i}}{(H - t' + i)!}.
+\]
+Setting $N = H - t' + i \ge U - T \ge 0$, we have $\ord_{\fp}(N!) \le e_{\fp} N / (p - 1)$ and hence
+\[
+\ord_{\fp}\!\left(\frac{g(y)^N}{N!}\right) \ge N\left(\max\!\left\{a, \frac{2 e_{\fp}}{p-1}\right\} - \frac{e_{\fp}}{p-1}\right) \ge \frac{a N}{2} \ge \frac{a(U - T)}{2}.
+\]
+Since $a(U - T)/2 \le a U$, the ultrametric inequality gives $\ord_{\fp}(\mathcal{M} - \mathcal{A}) \ge \min\{a U,\, a(U - T)/2\} = a(U - T)/2$ for every entry.
+
+Now apply the column transformation \eqref{eq:Ft} and row scaling $R_0^i$ to $\mathcal{A}$, obtaining $\widetilde{\mathcal{A}}$. Because the denominators of the coefficients $c_{t, t'}$ of $F_t(x)$ divide $t!$ and $R_0^i \in \Z$, the transformation lowers $\fp$-adic valuations by at most $\ord_{\fp}(T!) \le e_{\fp} T / (p - 1) \le d_0 T$. Since $U \ge \eta K J / 2 = K J / (80 k)$ and $T \le \delta K J = (\delta_0 / k^2) K J$, choosing $\delta_0 \le 1/(640 d_0)$ ensures $T \le U/(8 d_0) \le U/8$ and hence
+\[
+\ord_{\fp}\bigl(\widetilde{\mathcal{M}} - \widetilde{\mathcal{A}}\bigr) \ge \frac{a(U - T)}{2} - d_0 T \ge \frac{a U}{4}.
+\]
+In particular, since $\widetilde{\mathcal{M}}$ has $\fp$-integral entries, $\widetilde{\mathcal{A}}$ is also $\fp$-integral.
+
+To bound the rank of $\widetilde{\mathcal{A}}$ over $E_{\fp}$, change coordinates from $(y, u)$ to $(y, w)$ with $w = u + g(y)$ before differentiating. The truncated functions $\binom{y}{\nu} \frac{(w - g(y))^i}{i!} \sum_{H=0}^{U-1} \frac{j^H w^H}{H!}$ ($|\nu| + i \le K$) all lie in the $E_{\fp}$-vector space of polynomials in $(y, w)$ of degree at most $K + U$ in $w$ and total degree at most $K$ in $y$, whose dimension is $(K + U + 1)\binom{K + k - 1}{k - 1}$. Under $w = u + g(y)$, the operator $\partial_u$ becomes $\partial_w$, so each column $(s, t')$ of $\mathcal{A}$ evaluates a linear functional $\partial_w^{t'}|_{w=g(y(s)),\, y=y(s)}$ on this finite-dimensional space; subsequent column combinations and row scalings preserve the rank bound, giving
+\[
+\frac{\rank_{E_{\fp}}(\widetilde{\mathcal{A}})}{M} \le \frac{(K + U + 1)\binom{K + k - 1}{k - 1}}{J \binom{K + k}{k}} = \frac{k(K + U + 1)}{(K + k) J} \le k\left(\frac{2}{J} + \eta\right) < \frac{1}{2},
+\]
+since $\eta = 1/(40 k)$ and $J \ge 16 k$. Writing $\widetilde{\mathcal{M}}_0 = \widetilde{\mathcal{A}}_0 + (\widetilde{\mathcal{M}}_0 - \widetilde{\mathcal{A}}_0)$ and expanding the determinant by multilinearity over the columns, every nonzero term must select at least $M - \rank(\widetilde{\mathcal{A}}) > M/2$ columns from the error matrix $\widetilde{\mathcal{M}}_0 - \widetilde{\mathcal{A}}_0$. Since all entries of $\widetilde{\mathcal{A}}_0$ are $\fp$-integral, every such term has $\fp$-adic valuation at least $(M/2)(aU/4) = M a U / 8$. Hence
+\begin{equation}\label{eq:local-lower}
+\frac{\ord_{\fp}(\Delta)\, P}{M} \ge \frac{a U P}{8} = \frac{A U}{8} \ge \frac{\eta A K J}{16} = \frac{A K J}{640 k}.
+\end{equation}
+
+Compare \eqref{eq:local-lower} with the upper bound \eqref{eq:global-finite} of Lemma~\ref{lem:global-height}(iii), dividing both sides by $A K J$. Using $\log M \le \log J + k\log(2K)$ (as $K \ge k$), $A \ge \log 2$, $S = K/(Q_0 k^2)$, $\delta = \delta_0/k^2$, and $J \ge Z_0 k^4(1 + L'/A)$:
+\begin{itemize}[leftmargin=1.5em]
+\item $\dfrac{K(L' + k\log(2k))}{A K J} \le \dfrac{1}{Z_0 k^4} + \dfrac{k\log(2k)}{(\log 2) Z_0 k^4} \le \dfrac{4}{Z_0 k}$;
+\item $\dfrac{\log M}{A K J} \le \dfrac{\log J}{(\log 2) J} + \dfrac{k\log(2K)}{(\log 2) K J} \le \dfrac{1}{(\log 2)\sqrt{Z_0} k^2} + \dfrac{2}{(\log 2) Z_0 k^3}$ (using $\log J \le \sqrt{J}$ and $\log(2K)/K \le 2$ for $K \ge 1$);
+\item $\dfrac{A k J S}{A K J} = \dfrac{k}{Q} = \dfrac{1}{Q_0 k}$;
+\item $\dfrac{\delta\log(e/\delta) K J}{A K J} \le \dfrac{\delta_0}{(\log 2) k^2}\bigl(\log(e/\delta_0) + 2\log k\bigr) \le \dfrac{3 \delta_0 \log(e/\delta_0)}{(\log 2) k}$.
+\end{itemize}
+Choosing $\delta_0$ sufficiently small and $Q_0$ sufficiently large (in terms of $C_6, d_0$), then $D_0, F_0$ via Proposition~\ref{prop:full-rank}, and finally $Z_0$ sufficiently large makes the right-hand side of \eqref{eq:global-finite} divided by $A K J$ strictly smaller than $1/(640 k)$, contradicting \eqref{eq:local-lower}.
+
+Therefore $\ord_{\fp}(z - 1) < a U \le \eta a K J$. Multiplying by $P$ and using $K \le 2 F_k v$ and $J \le 2 Z_0 k^4 (1 + L'/A)$ yields
+\[
+\ord_{\fp}(z - 1)\, P \le 4 Z_0 k^3 F_k v (A + L').
+\]
+Applying \eqref{eq:reduction-cost} of Lemma~\ref{lem:reduction} with $D = D_0 r^{5/2}$ and $k \le r$ gives
+\[
+\ord_{\fp}(z - 1)\, P \ll_{d_0, c, C} k^3 \bigl(F_0 k^{5/2}\bigr)^k \bigl(D_0 r^{5/2}\bigr)^{r-k} V (A + L) \le \bigl(C_0 r^{5/2}\bigr)^r V (A + L),
+\]
+absorbing the polynomial factor $k^3$ and the implicit constant into $C_0^r$. This proves Theorem~\ref{thm:padic-lattice}. \qed
+
+\subsection{Proof of Theorem~\ref{thm:bugeaud}}
+
+If $\ord_{\fp}(z - 1) \le 0$, both \eqref{eq:bugeaud-main} and \eqref{eq:bugeaud-refined} hold trivially. Assume therefore $\ord_{\fp}(z - 1) > 0$. If $z \neq 1$ is a root of unity, then $h(z - 1) \le h(z) + \log 2 = \log 2$, so the product formula gives $\ord_{\fp}(z - 1) P \le d_0 \log 2$ and $\ord_{\fp}(z - 1) \le d_0$, which is again trivial. Thus assume $z$ is not a root of unity.
+
+Endow $\Lambda_0 = \Z^n$ with the orthogonal Euclidean metric in which the standard basis vectors $e_1, \dots, e_n$ are pairwise orthogonal of lengths $\|e_i\| = \sqrt{n} H_i$. Define the character $\chi : \Lambda_0 \to E^\times$ by $\chi(s_1, \dots, s_n) = \alpha_1^{s_1}\cdots\alpha_n^{s_n}$, and set $b = (b_1, \dots, b_n) \in \Lambda_0$. Then:
+\begin{itemize}[leftmargin=1.5em]
+\item $\lambda_1(\Lambda_0) \ge \sqrt{n} \ge 1$ and $V_0 = \covol(\Lambda_0) = n^{n/2} H$;
+\item by Cauchy--Schwarz, for every $s = (s_1, \dots, s_n) \in \Lambda_0$,
+\[
+h(\chi(s)) \le \sum_{i=1}^n |s_i| h(\alpha_i) \le \sum_{i=1}^n |s_i| H_i \le \sqrt{n}\left(\sum_{i=1}^n s_i^2 H_i^2\right)^{1/2} = \|s\|;
+\]
+\item the target length is $B = \|b\| = \sqrt{n}\bigl(\sum_{i=1}^n b_i^2 H_i^2\bigr)^{1/2}$.
+\end{itemize}
+
+Consider the integral linear form $\varphi : \Lambda_0 \to \Z$ given by $\varphi(s) = \ord_{\fp}(\chi(s))$. Since $\ord_{\fp}(z - 1) > 0$, we have $\varphi(b) = \ord_{\fp}(z) = 0$. If $\varphi \equiv 0$, set $\Lambda_1 = \Lambda_0$ (rank $n$, covolume $V_1 = V_0$). Otherwise, for each $1 \le i \le n$, the product formula gives $|\varphi(e_i)| P \le d_0 h(\alpha_i) \le d_0 H_i$, so the Euclidean dual norm of $\varphi$ satisfies
+\[
+\|\varphi\|_* = \left(\sum_{i=1}^n \left(\frac{\varphi(e_i)}{\sqrt{n} H_i}\right)^2\right)^{1/2} \le \left(\sum_{i=1}^n \frac{d_0^2}{n P^2}\right)^{1/2} = \frac{d_0}{P}.
+\]
+Let $g \ge 1$ be the positive generator of $\varphi(\Lambda_0) \subset \Z$; then $\Lambda_1 = \ker \varphi$ is a saturated sublattice of $\Lambda_0$ of rank $n - 1$ containing $b$, with covolume $V_1 = (\|\varphi\|_*/g) V_0 \le (d_0/P) V_0$.
+
+On $\Lambda_1$, every $\chi(s)$ is a $\fp$-adic unit, so reduction modulo $\fp$ defines a homomorphism $\Lambda_1 \to (\mathcal{O}_E/\fp)^\times$. Let $\Lambda \subset \Lambda_1$ be its kernel. Then $\Lambda$ has rank $r \in \{n - 1, n\}$, minimum $\lambda_1(\Lambda) \ge 1$, index $[\Lambda_1 : \Lambda] \le N\fp - 1 < N\fp$, and covolume
+\[
+V = \covol(\Lambda) \le \max\!\left\{1, \frac{d_0}{P}\right\} (N\fp) V_0 \le C_7 (N\fp) n^{n/2} H, \qquad C_7 := \max\!\left\{1, \frac{d_0}{\log 2}\right\}.
+\]
+Since $\ord_{\fp}(z - 1) > 0$, we have $z \equiv 1 \pmod{\fp}$, so $b \in \Lambda$. Moreover $b$ is primitive in $\Lambda$ (indeed already primitive in $\Z^n$) because $|b_n| = 1$.
+
+Apply Theorem~\ref{thm:padic-lattice} to $(\Lambda, \chi, b)$ with $a = 1$, $c = 1$, and $C = (\log 2)^{-1}$ (since $A = P \ge \log 2$, so $h(\chi(s)) \le \|s\| \le (\log 2)^{-1} A \|s\|$). Dividing \eqref{eq:padic-lattice-bound} by $P \ge \log 2$ gives
+\[
+\ord_{\fp}(z - 1) \le \bigl(C_0 r^{5/2}\bigr)^r V \left(1 + \frac{1 + \logp(B/V)}{P}\right) \le \frac{2}{\log 2} \bigl(C_0 r^{5/2}\bigr)^r V \bigl(1 + \logp(B/V)\bigr).
+\]
+Observe that the function $x \mapsto x\bigl(1 + \logp(B/x)\bigr)$ is strictly increasing on $(0, \infty)$ (its derivative is $\log(B/x) > 0$ for $0 < x < B$ and $1 > 0$ for $x > B$). Replacing $V$ by its upper bound $V_{\max} = C_7 (N\fp) n^{n/2} H$ and noting that
+\[
+\frac{B}{V_{\max}} = \frac{\sqrt{n}\bigl(\sum_{i=1}^n b_i^2 H_i^2\bigr)^{1/2}}{C_7 (N\fp) n^{n/2} H} = \frac{n^{(1-n)/2}}{C_7} \frac{\bigl(\sum_{i=1}^n b_i^2 H_i^2\bigr)^{1/2}}{H\, N\fp} \le \frac{\bigl(\sum_{i=1}^n b_i^2 H_i^2\bigr)^{1/2}}{H\, N\fp}
+\]
+(as $n \ge 2$ and $C_7 \ge 1$), together with $r^{5r/2} n^{n/2} \le n^{3n}$, yields \eqref{eq:bugeaud-refined}. Finally, since $|b_n| = 1$, $H_i \ge 1$ for all $i$, $C_7 \ge 1$, $N\fp \ge 2$, and $n \ge 2$, we have
+\begin{align*}
+\frac{B}{V_{\max}} \le \frac{B}{V_0} &= n^{(1-n)/2} \left(\sum_{i=1}^{n-1} \frac{b_i^2 H_i^2}{H^2} + \frac{H_n^2}{H^2}\right)^{1/2} \\
+&\le n^{(1-n)/2} \left((n-1)\frac{B_0^2}{H_n^2} + 1\right)^{1/2} \le n^{1 - n/2}\max\!\left\{1, \frac{B_0}{H_n}\right\} \le \max\!\left\{1, \frac{B_0}{H_n}\right\}.
+\end{align*}
+Using $v_p(z - 1) = \ord_{\fp}(z - 1)/e_{\fp} \le \ord_{\fp}(z - 1)$, $N\fp \le p^{d_0}$, and $1 + \logp\max\{1, B_0/H_n\} \le 2\log\max\{3, B_0/H_n\}$, and enlarging $C_1$, we obtain strict inequality in \eqref{eq:bugeaud-main}. \qed
+
+\section{Proof of Theorem~\ref{thm:complex} (Complex-Place Bound)}\label{sec:complex}
+
+Let $Y = \logp(1/|\sigma(z) - 1|)$. Since $V \ge (c/\sqrt{r})^r$ by Lemma~\ref{lem:balls}(ii) and $L \ge 1$, the estimate \eqref{eq:complex-bound} is automatic if $Y < 1$ (upon enlarging $C_0$). Assume $Y \ge 1$, so $|\sigma(z) - 1| = e^{-Y} \le e^{-1} < 1/2$.
+
+\subsection{Argument-lift lattice augmentation}
+
+Identify $\Lambda \otimes \R$ with $\R^r$ (preserving the Euclidean metric) and define the augmented lattice $\widetilde{\Lambda} \subset \R^r \times \R \times \R$ by
+\[
+\widetilde{\Lambda} = \left\{(s, \theta, m) \in \Lambda \times \R \times \Z : e^{i\theta} = \frac{\sigma(\chi(s))}{|\sigma(\chi(s))|}\right\}.
+\]
+The projection $(s, \theta, m) \mapsto (s, m)$ maps $\widetilde{\Lambda}$ surjectively onto $\Lambda \times \Z$ with kernel $\{0\} \times 2\pi\Z \times \{0\}$, so $\widetilde{\Lambda}$ is a Euclidean lattice of rank $R = r + 2$ and covolume $V_0 = 2\pi V$. Every nonzero $\tilde{s} = (s, \theta, m) \in \widetilde{\Lambda}$ satisfies $\|\tilde{s}\| \ge c_0 := \min\{c, 1\}$ (if $s \neq 0$ then $\|s\| \ge c$; if $m \neq 0$ then $|m| \ge 1$; if $s = m = 0$ then $\theta \in 2\pi\Z\setminus\{0\}$ has $|\theta| \ge 2\pi$).
+
+Let $\theta_0 \in (-\pi/2, \pi/2)$ be the imaginary part of the principal logarithm $\Log(\sigma(z))$ (well-defined since $|\sigma(z) - 1| < 1/2$), and set $\tilde{b} = (b, \theta_0, 1) \in \widetilde{\Lambda}$. Because its last coordinate is $1$, $\tilde{b}$ is primitive in $\widetilde{\Lambda}$ even if $b$ was not primitive in $\Lambda$. Its length $B_0 = \|\tilde{b}\|$ satisfies $B \le B_0 = (B^2 + \theta_0^2 + 1)^{1/2} \le B + \pi$, so $L_0 := 1 + \logp(B_0/V_0) \ll_c L$.
+
+Extend $\chi$ to $\widetilde{\Lambda}$ by $\psi(s, \theta, m) = \chi(s)$; then $\psi(\tilde{b}) = z$ is not a root of unity and $h(\psi(\tilde{s})) \le C \|s\| \le C \|\tilde{s}\|$. Define $f : \widetilde{\Lambda} \to \C$ by
+\[
+f(s, \theta, m) = \log|\sigma(\chi(s))| + i\theta.
+\]
+Then $f$ is an additive homomorphism satisfying $\exp(f(\tilde{s})) = \sigma(\psi(\tilde{s}))$ for all $\tilde{s} \in \widetilde{\Lambda}$. Since $|\log|\sigma(\alpha)|| \le d_0 h(\alpha)$ for every $\alpha \in E^\times$, we have $|f(\tilde{s})| \le d_0 C \|s\| + |\theta| \le (d_0 C + 1)\|\tilde{s}\|$. Extending by $\Q$-linearity and continuity yields an $\R$-linear map $f : \widetilde{\Lambda} \otimes \R \to \C$ with operator norm $\|f\|_{\mathrm{op}} \le d_0 C + 1$. At the target $\tilde{b}$, $|\sigma(z) - 1| = e^{-Y} < 1/2$ implies
+\begin{equation}\label{eq:f-target}
+|f(\tilde{b})| = |\Log(\sigma(z))| \le 2|\sigma(z) - 1| = 2 e^{-Y}.
+\end{equation}
+
+\subsection{Complex truncation with positive column weights}
+
+As in Section~\ref{sec:padic}, fix the rank-independent constants $(\eta_0, \delta_0, Q_0, D_0, F_0, Z_0)$ in advance depending only on $d_0, c, C$: set $\eta_0 = 1/40$, choose $\delta_0 \in (0, 1]$ small and $Q_0 \ge 1$ large for the truncation and height comparisons below, fix $D_0 \ge D_0^*(c_0, \delta_0, Q_0)$ and $F_0 \ge F_0^*(c_0, \delta_0, Q_0)$ via Proposition~\ref{prop:full-rank}, and choose $Z_0 \ge Z_0^*(\delta_0)$ sufficiently large. With $D = D_0 R^{5/2}$ now fixed, apply Lemma~\ref{lem:reduction} to $(\widetilde{\Lambda}, \tilde{b})$, obtaining a final section (denoted $\Lambda_{\mathrm{fin}}$) of rank $k \in \{1, \dots, R\}$, covolume $v$, and $L' = 1 + \logp(B_0/v)$. If $k = 1$, then $v = B_0$ and the Liouville inequality gives $Y \le d_0(h(z) + \log 2) \ll_{d_0, c, C} v$, whence \eqref{eq:reduction-cost} implies \eqref{eq:complex-bound}.
+
+Assume $k \ge 2$, and set $A = 1$ in the parameter choices \eqref{eq:params} with the constants fixed above. Let $\widetilde{\mathcal{M}}$ be the transformed matrix \eqref{eq:tilde-entry} and let $\Delta = \det(\widetilde{\mathcal{M}}_0) \in E^\times$ be a nonzero $M \times M$ minor.
+
+Suppose for contradiction that $Y \ge 4 K J$. On $\Lambda_{\mathrm{fin}} \otimes \R$, define the projected $\R$-linear form
+\[
+f_0(\tilde{s}) = f(\tilde{s}) - f(\tilde{b}) \frac{\langle \tilde{s}, \tilde{b} \rangle}{B_0^2}.
+\]
+Because $f_0(\tilde{b}) = 0$ and $\ker y = \Z\tilde{b}$, $f_0$ factors through $y$ as $f_0(\tilde{s}) = g(y(\tilde{s}))$ for a $\C$-linear form $g$ on $\C^{k-1}$. Moreover, orthogonal projection off $\tilde{b}$ is a contraction, so $\|f_0\|_{\mathrm{op}} \le \|f\|_{\mathrm{op}} \le d_0 C + 1$. For every $\tilde{s} \in \Sigma^{(k+1)}$ ($\|\tilde{s}\| \le (k+1)S$) and $0 \le j < J$, we have
+\begin{equation}\label{eq:fg-bounds}
+|j f(\tilde{s})| + |j g(y(\tilde{s}))| \le C_8 k J S, \qquad |j(f(\tilde{s}) - g(y(\tilde{s})))| \le C_9 k J S e^{-Y},
+\end{equation}
+where $C_8, C_9 > 0$ depend only on $d_0, c, C$ (using $B_0 \ge c_0$).
+
+Before the column transformation, the image of entry \eqref{eq:matrix-entry} under $\sigma$ is
+\[
+\sigma\bigl(\mathcal{M}_{(\nu,i,j), (\tilde{s}, t')}\bigr) = \binom{y(\tilde{s})}{\nu} \binom{t'}{i} j^{t'-i} e^{j f(\tilde{s})},
+\]
+and the corresponding entry of the truncated approximating matrix $\mathcal{A}$ is
+\[
+\mathcal{A}_{(\nu,i,j), (\tilde{s}, t')} = \partial_u^{t'}\!\left(\binom{y}{\nu} \frac{u^i}{i!} \sum_{H=0}^{U-1} \frac{j^H (u + g(y))^H}{H!}\right)\Big|_{u=0,\; y = y(\tilde{s})}.
+\]
+Both vanish for $t' < i$. For $t' \ge i$, we split $\sigma(\mathcal{M}) - \mathcal{A}$ into the projection error and the Taylor tail:
+\[
+\sigma\bigl(\mathcal{M}_{(\nu,i,j), (\tilde{s}, t')}\bigr) - \mathcal{A}_{(\nu,i,j), (\tilde{s}, t')} = \binom{y(\tilde{s})}{\nu} \binom{t'}{i} j^{t'-i} \left[\bigl(e^{j f(\tilde{s})} - e^{j g(y(\tilde{s}))}\bigr) + \sum_{a' \ge U - t' + i} \frac{\bigl(j g(y(\tilde{s}))\bigr)^{a'}}{a'!}\right].
+\]
+We bound the two bracketed terms uniformly in $(\nu, i, j, \tilde{s}, t')$:
+\begin{itemize}[leftmargin=1.5em]
+\item By \eqref{eq:fg-bounds} and the mean-value bound $|e^w - e^z| \le |w - z| e^{\max(|w|,|z|)}$,
+\[
+\bigl|e^{j f(\tilde{s})} - e^{j g(y(\tilde{s}))}\bigr| \le C_9 k J S \exp\bigl(C_8 k J S - Y\bigr) \le e^{-2 K J},
+\]
+since $k J S = (k/Q) K J = K J / (Q_0 k) \le K J / Q_0$ and $Y \ge 4 K J$, taking $Q_0$ sufficiently large.
+\item For the Taylor tail, set $a_0 = U - t' + i \ge U - T \ge U/2$ (for $\delta_0$ small). Enlarging $Q_0$ so that $C_8 k J S \le C_8 K J / (Q_0 k) \le U / (2 e^7)$ (using $U \ge K J / (80 k)$), we obtain $|j g(y(\tilde{s}))| \le a_0 / e^7$. Since $a'! \ge (a'/e)^{a'} \ge (a_0/e)^{a'}$ for $a' \ge a_0$,
+\[
+\left|\sum_{a' \ge a_0} \frac{\bigl(j g(y(\tilde{s}))\bigr)^{a'}}{a'!}\right| \le \sum_{a' \ge a_0} \left(\frac{e |j g(y(\tilde{s}))|}{a_0}\right)^{a'} \le \sum_{a' \ge a_0} e^{-6 a'} \le 2 e^{-6 a_0} \le 2 e^{-3U} \le e^{-2U}.
+\]
+\end{itemize}
+Because $2 U \le 2 K J$ and $U \ge 1$, the sum of the two errors is at most $e^{-2KJ} + e^{-2U} \le e^{-U}$.
+
+Now apply the column transformation \eqref{eq:Ft} and row scaling $R_0^i$ to $\mathcal{A}$, obtaining $\widetilde{\mathcal{A}}$. Crucially, every coefficient $c_{t, t'} = [x^{t'}] F_t(x)$ is \emph{nonnegative}, and the triangle inequality pulls the uniform factor $e^{-U}$ outside the sum before summing the nonnegative prefactors:
+\begin{align*}
+\bigl|\sigma(\widetilde{\mathcal{M}}_{(\nu,i,j),(\tilde{s},t)}) - \widetilde{\mathcal{A}}_{(\nu,i,j),(\tilde{s},t)}\bigr|
+&\le e^{-U} \left|\binom{y(\tilde{s})}{\nu}\right| R_0^i \sum_{t'=i}^t c_{t, t'} \binom{t'}{i} j^{t'-i} \\
+&= e^{-U} \left|\binom{y(\tilde{s})}{\nu}\right| R_0^i [x^i] F_t(j + x).
+\end{align*}
+This avoids any $T\log J$ penalty. By the same calculation (bounding $|\sum_{a' < a_0} (jg)^{a'}/a'!| \le e^{|jg|} \le e^{C_8 k J S}$), every entry of the approximant $\widetilde{\mathcal{A}}$ satisfies
+\[
+\bigl|\widetilde{\mathcal{A}}_{(\nu,i,j),(\tilde{s},t)}\bigr| \le e^{C_8 k J S} \left|\binom{y(\tilde{s})}{\nu}\right| R_0^i [x^i] F_t(j + x).
+\]
+
+As in Section~\ref{sec:padic}, changing coordinates to $(y, u + g(y))$ over $\C$ gives $\rank_{\C}(\widetilde{\mathcal{A}}) \le (K + U + 1)\binom{K + k - 1}{k - 1} < M/2$. Expanding $\sigma(\Delta) = \det(\widetilde{\mathcal{A}}_0 + (\sigma(\widetilde{\mathcal{M}}_0) - \widetilde{\mathcal{A}}_0))$ into $2^M$ determinants by choosing each column from either $\widetilde{\mathcal{A}}_0$ or the error matrix, every nonzero summand uses at least $M/2$ error columns and thus saves a factor at least $e^{-M U / 2}$ in $|\sigma(\Delta)|$. Applying Hadamard's inequality to each summand, together with Lemma~\ref{lem:col-transform}(iii) and Lemma~\ref{lem:global-height}(i), yields
+\[
+\frac{\log|\sigma(\Delta)|}{M} \le -\frac{U}{2} + \log 2 + \frac{1}{2}\log M + C_{\mathrm{bin}} K\bigl(L' + k\log(2k)\bigr) + C_{\mathrm{col}}\,\delta\log(e/\delta) K J + C_8 k J S.
+\]
+Let $v_\sigma$ be the Archimedean place induced by $\sigma$ (with local degree $d_{v_\sigma} \in \{1, 2\}$, so $d_{v_\sigma} \ge 1$). Dividing the product formula $-d_{v_\sigma}\log|\sigma(\Delta)| = \sum_{v \neq v_\sigma} d_v \log|\Delta|_v$ by $d_{v_\sigma} M$ and applying Lemma~\ref{lem:global-height}(iii) with $v_0 = v_\sigma$ (whose right-hand side is nonnegative) gives
+\[
+\frac{U}{2} \le C_{10} \Bigl(K\bigl(L' + k\log(2k)\bigr) + \log(2M) + k J S + \delta\log(e/\delta) K J\Bigr),
+\]
+where $C_{10} = C_{10}(d_0, c, C) > 0$. Dividing by $K J$ and recalling $U/2 \ge \eta K J / 4 = K J / (160 k)$, the exact same parameter comparison as in Section~\ref{sec:padic} (with $A = 1$) yields a contradiction for $\delta_0$ small and $Q_0, D_0, F_0, Z_0$ large.
+
+Hence $Y < 4 K J \le 16 Z_0 k^4 F_k v (1 + L')$. Applying Lemma~\ref{lem:reduction} with $R = r + 2$, $D = D_0 R^{5/2}$, $V_0 = 2\pi V$, and $L_0 \ll_c L$, and noting that $((r+2)^{5/2})^{r+2} \le C_{11}^r (r^{5/2})^r$ for an absolute constant $C_{11}$, we obtain $Y \le (C_0 r^{5/2})^r V L$. This completes the proof of Theorem~\ref{thm:complex}. \qed
+
+\section{Proof of Corollary~\ref{cor:diophantine} and Concluding Remarks}\label{sec:cor}
+
+\subsection{Proof of Corollary~\ref{cor:diophantine}}
+
+Let $p \ge 5$ be prime, $A \in \Q_{>0}$, and let $m, n, \ell \ge 0$, $y, q \ge 2$ satisfy $2^m + 6^n + 1 = A p^\ell y^q$. Writing $\ell = k_0 q + \ell'$ with $k_0 = \lfloor \ell/q \rfloor \ge 0$ and $0 \le \ell' < q$, and replacing $(y, \ell)$ by $(p^{k_0} y, \ell')$, we preserve $y \in \Z_{\ge 2}$ and reduce to $0 \le \ell < q$. Note that $e^{-h(A)} \le A \le e^{h(A)}$. Throughout, all implied constants in $\ll$ are absolute and effectively computable.
+
+If $m = n = 0$, then $A p^\ell y^q = 3$, whence $y^q \le 3 e^{h(A)}$ and $q \le (\log 3 + h(A))/\log 2 \ll h^*(A)$. Assume now $(m, n) \neq (0, 0)$, and partition into three regimes following Bugeaud~\cite[\S 5.3]{Bugeaud2023}.
+
+\emph{Case 1: $2^m \le 6^{2n} \le 2^{4m}$.} Since $(m, n) \neq (0, 0)$, this forces $m \ge 1$ and $n \ge 1$, with $\min(m, n) \ge c_1 M$ where $M = \max(m, n)$ and $c_1 = \frac{\log 2}{2\log 6} > \frac{1}{6}$. Also $y^q \le (2^m + 6^n + 1) e^{h(A)} \le 3 \cdot 6^M e^{h(A)}$, so $q\log y \le \log 3 + M\log 6 + h(A)$. If $q\log y \le 2 h^*(A) + 2\log 3$, then $q \ll h^*(A)$ immediately (as $y \ge 2$). Otherwise $q\log y \ll M$. Now
+\[
+A p^\ell y^q - 1 = 2^m + 6^n = 2^{\min(m,n)}\bigl(2^{m - \min(m,n)} + 2^{n - \min(m,n)} 3^n\bigr) > 0,
+\]
+so $A p^\ell y^q \neq 1$ and $v_2(y^q p^\ell A - 1) \ge \min(m, n) \ge c_1 M$. Applying Theorem~\ref{thm:bugeaud} at the prime $2$ with $d_0 = 1$, three bases $(\alpha_1, \alpha_2, \alpha_3) = (y, p, A)$, exponents $(q, \ell, 1)$ (so $|b_3| = 1$ and $B_0 = \max\{3, q\}$ since $0 \le \ell < q$), and $H_1 = \max\{1, \log y\} \le (\log 2)^{-1}\log y$, $H_2 = \log p$, $H_3 = h^*(A)$ gives
+\[
+q \log y \ll M \ll (\log y)(\log p)\, h^*(A)\, \log\max\!\left\{3, \frac{q}{h^*(A)}\right\}.
+\]
+Dividing both sides by $\log y > 0$ yields $X := q/h^*(A) \le C t \log\max\{3, X\}$ with $t = \log p \ge \log 5$ and an absolute effective constant $C > 0$. Setting $D = \max\{2, C\}\, t > 3$ and $X_0 = 2 D \log(2D) > 3$, we have $\log X_0 \le 2\log(2D)$, so $X_0/\log X_0 \ge D$; since $x/\log x$ is increasing for $x > e$, it follows that $X \le X_0 \ll t\log t$, i.e., $q \ll h^*(A)(\log p)\log\log p$.
+
+\emph{Case 2: $2^m > 6^{2n}$.} Set $S = \log y + (\ell/q)\log p \ge \log 2$. Since $2^m < A p^\ell y^q = 2^m + 6^n + 1 \le 3 \cdot 2^m$, taking logarithms gives
+\[
+q S - h(A) - \log 3 \le m \log 2 < q S + h(A).
+\]
+If $q S \le 2 h^*(A) + 16\log 2$, then $q \ll h^*(A)$ (as $S \ge \log 2$). Assume $q S > 2 h^*(A) + 16\log 2$; then $\frac{1}{4} q S \le m\log 2 < \frac{3}{2} q S$. Write $m = k_1 q + r_1$ with $k_1 = \lfloor m/q \rfloor \ge 0$ and $0 \le r_1 < q$. Then $k_1\log 2 \le (m/q)\log 2 < \frac{3}{2} S$, so
+\[
+h\!\left(\frac{y}{2^{k_1}}\right) \le \max\{\log y,\, k_1\log 2\} \le \frac{3}{2} S,
+\]
+and hence $H_3 := \max\{1, h(y/2^{k_1})\} \le \frac{3}{2\log 2} S \ll S$. Now set $z = 2^{-r_1} p^\ell (y/2^{k_1})^q A = A p^\ell y^q / 2^m$. Since $2^m > 6^{2n}$ and $6^n \ge 1$, we have
+\[
+0 < z - 1 = \frac{6^n + 1}{2^m} \le \frac{2}{2^{m/2}},
+\]
+so $z > 1$ (in particular $z$ is not a root of unity) and $\logp(1/|z - 1|) \ge \frac{1}{2} m\log 2 - \log 2 \ge \frac{1}{16} q S$. Apply Theorem~\ref{thm:complex} with $E = \Q$ ($d_0 = 1$), rank $r = 4$, lattice $\Z^4$ with orthogonal basis lengths $2 H_i$ for $(\alpha_1, \alpha_2, \alpha_3, \alpha_4) = (2, p, y/2^{k_1}, A)$ (with $H_1 = 1$, $H_2 = \log p$, $H_3 \ll S$, $H_4 = h^*(A)$), and target $b = (-r_1, \ell, q, 1)$. Here $V = 16(\log p) H_3 h^*(A)$, $h(\chi(s)) \le \|s\|$, and $\|b\|/V \le 1 + q/h^*(A)$ (since $|r_1|, \ell < q$ and $H_1, H_2, H_3 \ge 1$). Theorem~\ref{thm:complex} gives
+\[
+q S \ll \logp\frac{1}{|z - 1|} \ll (\log p)\, S\, h^*(A)\, \log\max\!\left\{3, \frac{q}{h^*(A)}\right\}.
+\]
+Canceling $S > 0$ yields $q/h^*(A) \ll (\log p)\log\max\{3, q/h^*(A)\}$, whence the same inversion step as in Case~1 gives $q \ll h^*(A)(\log p)\log\log p$.
+
+\emph{Case 3: $6^n > 2^{2m}$.} The argument is identical to Case~2 with $6$ in place of $2$: again $q S - h(A) - \log 3 \le n\log 6 < q S + h(A)$, so either $q S \le 2 h^*(A) + 16\log 2$ (giving $q \ll h^*(A)$) or $\frac{1}{4} q S \le n\log 6 < \frac{3}{2} q S$. Writing $n = k_2 q + r_2$ ($0 \le r_2 < q$), we obtain $h(y/6^{k_2}) \le \frac{3}{2} S$ and $0 < 6^{-r_2} p^\ell (y/6^{k_2})^q A - 1 = (2^m + 1)/6^n \le 2/6^{n/2}$. Applying Theorem~\ref{thm:complex} on $(6, p, y/6^{k_2}, A)$ (with $H_1 = \log 6$ and $H_2 = \log p$, so $V = 16(\log 6)(\log p) H_3 h^*(A) \ll (\log p) S h^*(A)$) again gives $q \ll h^*(A)(\log p)\log\log p$. \qed
+
+\subsection{Concluding remarks}
+
+\begin{remark}[Height product versus height sum]
+As in all bounds originating from Baker--Yu theory, Theorems~\ref{thm:padic-lattice}--\ref{thm:complex} retain the multiplicative product of heights $H = \prod_{i=1}^n H_i$ (or the lattice covolume $V$) rather than a sum of heights. Consequently, this paper provides no replacement of the height product by a height sum and gives no deduction of the $abc$ conjecture.
+\end{remark}
+
+\begin{remark}[Small primes and nonunits in Corollary~\ref{cor:diophantine}]
+Because Theorem~\ref{thm:bugeaud} requires no $p$-adic unit assumption $v_p(\alpha_i) = 0$ and no multiplicative independence hypothesis, the proof of Corollary~\ref{cor:diophantine} applies verbatim even if $2 \mid y$ or $2$ divides the numerator or denominator of $A$, and extends to $p \in \{2, 3\}$ as well: setting $H_2 = \max\{1, \log p\}$ in the rank-three and rank-four applications yields $X \ll \log\max\{3, X\}$, hence $q \ll h^*(A)$ with $(\log p)\log\log p$ replaced by $1$.
+\end{remark}
+
+\begin{remark}[Dependence on the rank and effectivity]
+The factor $(C_0 r^{5/2})^r$ in Theorems~\ref{thm:padic-lattice} and~\ref{thm:complex} combines with the Euclidean volume scaling $n^{n/2}$ of $\Z^n$ to produce the factor $n^{3n}$ requested in Bugeaud's Problem~1.5. We have not attempted to optimize the exponent $5/2$ in the rank constant or the explicit numerical value of $C_0(d_0, c, C)$; all constants in the proof are effectively computable from elementary lattice packing, Minkowski's second theorem, Chebyshev's bound, and the isolated-zero B\'ezout inequality.
+\end{remark}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+
+\bibitem{Bugeaud2023}
+Y.~Bugeaud,
+\emph{$\mathcal{B}'$},
+Publ.\ Math.\ Debrecen \textbf{103} (2023), no.~3--4, 499--533,
+\href{https://arxiv.org/abs/2209.00275}{arXiv:2209.00275}
+
+\bibitem{BugeaudLaurent1996}
+Y.~Bugeaud and M.~Laurent,
+\emph{Minoration effective de la distance $p$-adique entre puissances de nombres alg\'ebriques},
+J.\ Number Theory \textbf{61} (1996), no.~2, 311--342.
+
+\bibitem{Chim2025}
+K.~C.~Chim,
+\emph{Lower bounds for linear forms in two $p$-adic logarithms},
+J.\ Number Theory \textbf{266} (2025), 295--349.
+
+\bibitem{Feldman1968}
+N.~I.~Feldman,
+\emph{Improved estimate for a linear form of the logarithms of algebraic numbers},
+Mat.\ Sb.\ (N.S.) \textbf{77 (119)} (1968), no.~3, 393--406;
+English transl.\ in Math.\ USSR-Sb.\ \textbf{6} (1968), no.~3, 423--436.
+
+\bibitem{Gouillon2006}
+N.~Gouillon,
+\emph{Explicit lower bounds for linear forms in two logarithms},
+J.\ Th\'eor.\ Nombres Bordeaux \textbf{18} (2006), no.~1, 125--146.
+
+\bibitem{Yu2007}
+K.~Yu,
+\emph{$p$-adic logarithmic forms and group varieties.\ III},
+Forum Math.\ \textbf{19} (2007), no.~2, 187--280.
+
+\end{thebibliography}
+
+\end{document}
