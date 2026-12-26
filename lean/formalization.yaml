@@ -1,0 +1,94 @@
+version: v0.4
+project:
+  name: >-
+    Bugeaud's (2023) Problem on Linear Forms in Arbitrarily Many p-adic Logarithms Solved
+  description: >-
+    Four compared theorems formalizing all main results of the paper unconditionally using only Lean's
+    three standard axioms. (Theorem 1.1) General p-adic exponent-lattice bound: for every number field
+    degree d₀ ≥ 1 and constants c, C > 0, there exists C₀ > 0 such that for every number field E of
+    degree d₀, every finite prime ideal 𝔭 of 𝓞_E with P = log N𝔭, every integer a ≥ 1 (A = a P), every
+    rank r ≥ 1, every discrete full Euclidean lattice Λ ⊆ ℝ^r with covolume V and λ₁(Λ) ≥ c, every
+    homomorphism χ : Λ → Eˣ with h(χ(s)) ≤ C A ‖s‖ and χ(s) ≡ 1 (mod 𝔭^a) locally, and every primitive
+    b ∈ Λ with z = χ(b) not a root of unity, ord_𝔭(z - 1) P ≤ (C₀ r^(5/2))^r V (A + 1 + log⁺(‖b‖ / V)).
+    (Theorem 1.2) Unconditional resolution of Bugeaud's Problem 1.5: for every number field degree d₀ ≥ 1,
+    there exists C₁ > 0 such that for every n ≥ 2, prime p, number field E of degree d₀, finite prime ideal
+    𝔭 above p, tuple α : Fin n → Eˣ, and exponents b : Fin n → ℤ with |b_{n-1}| = 1 and z = ∏ α_i^{b_i} ≠ 1,
+    both the main bound (1.4) v_p(z - 1) < C₁^n n^(3n) p^{d₀} H log max(3, B₀ / H_{n-1}) and the refined
+    bound (1.5) ord_𝔭(z - 1) ≤ C₁^n n^(3n) N𝔭 H (1 + log⁺(√(∑ b_i^2 H_i^2) / (H N𝔭))) hold without any
+    p-adic unit condition or multiplicative independence hypothesis. (Theorem 1.3) Unified Archimedean
+    complex-place lattice bound: for every d₀ ≥ 1 and c, C > 0, there exists C₀ > 0 such that for every
+    number field E of degree d₀, complex embedding σ : E →+* ℂ, rank r ≥ 1, discrete full Euclidean lattice
+    Λ ⊆ ℝ^r with covolume V and λ₁(Λ) ≥ c, homomorphism χ : Λ → Eˣ with h(χ(s)) ≤ C ‖s‖, and b ∈ Λ with
+    z = χ(b) not a root of unity, log⁺(1 / |σ(z) - 1|) ≤ (C₀ r^(5/2))^r V (1 + log⁺(‖b‖ / V)).
+    (Corollary 1.4) Uniform exponent bound for Bugeaud's Section 5.3 exponential Diophantine equation:
+    there exists C_eff > 0 such that for every prime p ≥ 5, positive rational A > 0, nonnegative integers
+    m, n, ℓ, and integers y ≥ 2, q ≥ 2 with 2^m + 6^n + 1 = A p^ℓ y^q, one has
+    q ≤ C_eff h*(A) (log p) log(log p).
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.NT]
+  msc2020: [11J86, 11J61, 11D61, 11H06]
+sources:
+- title: "Bugeaud's (2023) Problem on Linear Forms in Arbitrarily Many p-adic Logarithms Solved"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25629747
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25629747
+  relationship: formalizes
+  note: >-
+    Preprint, version 1 (December 25, 2026). Theorem numbers match version 1 of the paper.
+related_formalizations:
+- id: "Tau Ceti"
+  relationship: builds-on
+  note: "Adapts graded-algebra and local p-adic series helper modules under BugeaudPadicLogs/External/."
+prover:
+  name: Lean
+  version: v4.37.1
+dependencies:
+- name: mathlib
+  version: v4.37.1
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+status:
+  scope: >-
+    Compared are all four main numbered results of version 1 of the paper: Theorems 1.1, 1.2 (both the main
+    bound (1.4) and the refined bound (1.5)), 1.3, and Corollary 1.4. All four are proved unconditionally
+    with zero custom axioms and zero external assumptions; the four sorry placeholders in
+    RegistryChallenge.lean are the intentional comparison targets required by lake comparator. The library
+    proves the supporting lattice reduction, isolated-zero Bezout, higher-rank derivative interpolation
+    full-rank, Hadamard, global Weil height, column-transformation, and p-adic truncation results used to
+    establish all four main results.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: []
+    tool_setup: "Written with the help of AI."
+fidelity:
+  divergences: >-
+    All four compared propositions encode the numerical inequalities and the stated uniform dependencies of
+    positive constants C₀, C₁, C_eff; effective computability of those constants (established in the paper)
+    is not encoded as a separate predicate in the Lean propositions. In Theorem 1.2, tuple indices are
+    0-based (Fin n) so the distinguished exponent b_n is indexed as b_{n-1}. The integer-valued function
+    padicOrd represents the discrete order on nonzero field elements; every compared occurrence has a
+    nonzero argument.
+review:
+  status: machine-checked
+  reviewers: []
+  notes: "Each Lean statement in this entry was compared with the paper. Lean's kernel and lake comparator checked the proofs."

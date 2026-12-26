@@ -1,0 +1,17 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "theorem_names": [
+    "BugeaudPadicLogs.thm_padic_lattice",
+    "BugeaudPadicLogs.thm_bugeaud",
+    "BugeaudPadicLogs.thm_complex",
+    "BugeaudPadicLogs.cor_diophantine"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
